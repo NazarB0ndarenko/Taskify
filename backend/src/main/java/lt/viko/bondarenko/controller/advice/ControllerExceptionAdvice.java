@@ -8,6 +8,7 @@ import lt.viko.bondarenko.exception.EmailAlreadyInUseException;
 import lt.viko.bondarenko.exception.EntityNotFoundException;
 import lt.viko.bondarenko.exception.ForbiddenException;
 import lt.viko.bondarenko.exception.InvalidInputException;
+import lt.viko.bondarenko.exception.OAuth2Exception;
 import lt.viko.bondarenko.util.ErrorMessage;
 
 import java.util.LinkedHashMap;
@@ -79,7 +80,7 @@ public class ControllerExceptionAdvice {
         return message(e.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(AuthenticationRuntimeException.class)
+    @ExceptionHandler({ AuthenticationRuntimeException.class, OAuth2Exception.class })
     public ResponseEntity<BasicErrorDto> handleUnauthorized(RuntimeException e) {
         return message(e.getMessage(), HttpStatus.UNAUTHORIZED);
     }
