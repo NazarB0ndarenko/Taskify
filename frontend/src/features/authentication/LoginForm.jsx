@@ -9,6 +9,7 @@ import axios from "axios";
 import { useAuthContext } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 import { errorParser } from "../../helpers/functions";
+import GoogleLoginButton from "./GoogleLoginButton";
 import { peekReturnPath } from "../../helpers/returnPath";
 
 export const LoginForm = () => {
@@ -54,6 +55,7 @@ export const LoginForm = () => {
         />
       </FormLine>
       <Button>Submit</Button>
+      <GoogleLoginButton label="Continue with Google" />
       <AppLink to="/register">Create account</AppLink>
     </Form>
   );
