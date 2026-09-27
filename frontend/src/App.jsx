@@ -11,6 +11,7 @@ import PageNotFound from "./pages/PageNotFound";
 import EntranceLayout from "./ui/EntranceLayout";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
+import OAuthCallback from "./pages/OAuthCallback";
 import { AuthProvider } from "./context/AuthContext";
 import Dashboard from "./pages/Dashboard";
 
@@ -46,6 +47,7 @@ function App() {
                 <Route path="register" element={<Register />} />
                 <Route path="forgot-password" element={<ForgotPassword />} />
               </Route>
+              <Route path="oauth2/callback" element={<OAuthCallback />} />
               <Route path="*" element={<PageNotFound />} />
             </Routes>
           </BrowserRouter>

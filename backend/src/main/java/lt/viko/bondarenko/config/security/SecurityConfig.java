@@ -1,5 +1,7 @@
 package lt.viko.bondarenko.config.security;
 
+import lt.viko.bondarenko.config.security.oauth.OAuth2LoginFailureHandler;
+import lt.viko.bondarenko.config.security.oauth.OAuth2LoginSuccessHandler;
 import lt.viko.bondarenko.util.JwtAuthenticationFilter;
 
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -26,6 +29,8 @@ import java.util.List;
 public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+        private final OAuth2LoginFailureHandler oAuth2LoginFailureHandler;
 
         @Value("${app.frontend.url}")
         private String frontendUrl;
@@ -36,6 +41,7 @@ public class SecurityConfig {
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers("/api/v1/login/**", "/api/v1/sign-up/**",
+                                        "/oauth2/authorization/**", "/login/oauth2/code/**",
                                         "/api/v1/payments/webhook",
                                         "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                                 .permitAll()
@@ -45,6 +51,17 @@ public class SecurityConfig {
                                 .hasRole("USER")
                                 .anyRequest()
                                 .denyAll())
+                        // Google sign-in (authorization-code flow). Spring validates the state parameter, the
+                        // nonce and the ID token (signature, issuer, audience = our client ID, expiry).
+                        // A short-lived HTTP session only carries the authorization request between the two
+                        // redirects; the handlers invalidate it and hand an application JWT to the frontend.
+                        .oauth2Login(oauth -> oauth
+                                .successHandler(oAuth2LoginSuccessHandler)
+                                .failureHandler(oAuth2LoginFailureHandler))
+                        // Keep answering unauthenticated API calls with 403 instead of oauth2Login's default
+                        // redirect to Google, which XHR clients cannot follow.
+                        .exceptionHandling(exceptions -> exceptions
+                                .authenticationEntryPoint(new Http403ForbiddenEntryPoint()))
                         .sessionManagement(session -> session
                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
