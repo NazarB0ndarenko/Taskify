@@ -47,7 +47,8 @@ public class SecurityConfig {
                                 .permitAll()
                                 .requestMatchers("/api/v1/identity/**")
                                 .authenticated()
-                                .requestMatchers("/api/v1/user/**", "/api/v1/payments/create-checkout-session")
+                                .requestMatchers("/api/v1/user/**", "/api/v1/notifications/**",
+                                        "/api/v1/payments/create-checkout-session")
                                 .hasRole("USER")
                                 .anyRequest()
                                 .denyAll())
