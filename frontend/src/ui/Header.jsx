@@ -1,6 +1,8 @@
 import styled from "styled-components";
 import Button from "./Button";
 import { useAuthContext } from "../context/AuthContext";
+import NotificationsAlarm from "../features/notifications/NotificationsAlarm";
+import { ROLES } from "../helpers/roles";
 
 const StyledHeader = styled.header`
   padding: 1.2rem 4.8rem;
@@ -18,6 +20,8 @@ function Header() {
   return (
     <StyledHeader>
       <p>{user.email}</p>
+      {/* notifications belong to the regular user area */}
+      {user.role === ROLES.USER && <NotificationsAlarm />}
       <Button onClick={logout} size="small">
         Logout
       </Button>
