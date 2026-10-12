@@ -8,7 +8,11 @@ import lt.viko.bondarenko.exception.EmailAlreadyInUseException;
 import lt.viko.bondarenko.exception.EntityNotFoundException;
 import lt.viko.bondarenko.exception.ForbiddenException;
 import lt.viko.bondarenko.exception.InvalidInputException;
+import lt.viko.bondarenko.exception.InvalidInteractionException;
+import lt.viko.bondarenko.exception.MailServiceException;
+import lt.viko.bondarenko.exception.MaxParticipantsReachedException;
 import lt.viko.bondarenko.exception.OAuth2Exception;
+import lt.viko.bondarenko.exception.UserAlreadyMemberException;
 import lt.viko.bondarenko.util.ErrorMessage;
 
 import java.util.LinkedHashMap;
@@ -54,6 +58,11 @@ public class ControllerExceptionAdvice {
         return error("You password is incorrect", HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(MailServiceException.class)
+    public ResponseEntity<ErrorMessage> mailServiceHandler() {
+        return error("Error while sending email", HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     // ---- Request format errors ----
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -75,7 +84,8 @@ public class ControllerExceptionAdvice {
 
     // ---- Domain errors ({"message": ...}) ----
 
-    @ExceptionHandler(InvalidInputException.class)
+    @ExceptionHandler({ InvalidInputException.class, InvalidInteractionException.class,
+            MaxParticipantsReachedException.class })
     public ResponseEntity<BasicErrorDto> handleBadRequest(RuntimeException e) {
         return message(e.getMessage(), HttpStatus.BAD_REQUEST);
     }
@@ -95,7 +105,7 @@ public class ControllerExceptionAdvice {
         return message(e.getMessage(), HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(AlreadyExistsException.class)
+    @ExceptionHandler({ AlreadyExistsException.class, UserAlreadyMemberException.class })
     public ResponseEntity<BasicErrorDto> handleConflict(RuntimeException e) {
         return message(e.getMessage(), HttpStatus.CONFLICT);
     }
