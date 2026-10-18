@@ -18,6 +18,8 @@ import { AuthProvider } from "./context/AuthContext";
 import AllProjects from "./pages/AllProjects";
 import Dashboard from "./pages/Dashboard";
 import MyProjectsPage from "./pages/MyProjectsPage";
+import Invitations from "./pages/Invitations";
+import Applications from "./pages/Applications";
 import Project from "./pages/Project";
 import Members from "./features/projects/Members";
 import OwnerPanel from "./features/projects/OwnerPanel";
@@ -70,6 +72,14 @@ function App() {
                         element={<ProjectApplications />}
                       />
                     </Route>
+                  </Route>
+                  <Route path="interactions">
+                    <Route
+                      index
+                      element={<Navigate replace to="invitations" />}
+                    />
+                    <Route path="invitations" element={<Invitations />} />
+                    <Route path="applications" element={<Applications />} />
                   </Route>
                 </Route>
               </Route>
