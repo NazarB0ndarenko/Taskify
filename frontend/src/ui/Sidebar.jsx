@@ -1,7 +1,9 @@
 import styled from "styled-components";
 import { NavLink } from "react-router-dom";
 import Logo from "./Logo";
+import { IoDocumentsSharp, IoDocumentLock } from "react-icons/io5";
 import Footer from "./Footer";
+import { FaArrowsTurnToDots } from "react-icons/fa6";
 import { useAuthContext } from "../context/AuthContext";
 import { ROLES } from "../helpers/roles";
 
@@ -57,7 +59,11 @@ const NavItem = styled(NavLink)`
 
 // each role only sees the pages it can use (the backend enforces the same split)
 const NAVIGATION = {
-  [ROLES.USER]: [],
+  [ROLES.USER]: [
+    { to: "/projects-all", icon: <IoDocumentsSharp />, label: "All Projects" },
+    { to: "/projects-mine", icon: <IoDocumentLock />, label: "My Projects" },
+    { to: "/interactions", icon: <FaArrowsTurnToDots />, label: "Interactions" },
+  ],
 };
 
 function Sidebar() {

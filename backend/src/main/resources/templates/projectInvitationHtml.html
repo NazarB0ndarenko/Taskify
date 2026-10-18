@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${companyName} + ' project invitation'">Project invitation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f9;
+      color: #333;
+    }
+
+    .email-container {
+      max-width: 600px;
+      margin: 50px auto;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .header {
+      background-color: blue;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+      font-size: 24px;
+    }
+
+    .content {
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .project-title {
+      font-weight: bold;
+    }
+
+    .button-holder {
+      text-align: center;
+    }
+
+    .invitation-button {
+      display: inline-block;
+      background-color: blue;
+      color: #ffffff !important;
+      font-weight: bold;
+      font-size: 18px;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 5px;
+      margin: 20px auto;
+    }
+
+    .fallback-link {
+      font-size: 13px;
+      color: #666;
+      word-break: break-all;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+      color: #888;
+      background-color: #f4f4f9;
+    }
+  </style>
+</head>
+<body>
+<div class="email-container">
+  <div class="header" th:text="${companyName}">Taskify</div>
+  <div class="content">
+    <p>Hi <span th:text="${recipientName}">there</span>,</p>
+    <p th:if="${inviterName}">
+      <span th:text="${inviterName}">Ann Lee</span> has invited you to join the project
+      <span class="project-title" th:text="${projectTitle}">Project</span>
+      on <span th:text="${companyName}">Taskify</span>.
+    </p>
+    <p th:unless="${inviterName}">
+      You have been invited to join the project
+      <span class="project-title" th:text="${projectTitle}">Project</span>
+      on <span th:text="${companyName}">Taskify</span>.
+    </p>
+    <p>As a member you will see the project's tasks and work on them together with the team.
+      Open the invitation to accept or decline it.</p>
+    <div class="button-holder">
+      <a class="invitation-button" th:href="${invitationUrl}" href="#">View invitation</a>
+    </div>
+    <p class="fallback-link">
+      If the button does not work, copy this address into your browser:<br>
+      <span th:text="${invitationUrl}">https://taskify.example/interactions/invitations</span>
+    </p>
+    <p>If you were not expecting this invitation, you can ignore this email.</p>
+  </div>
+  <div class="footer">
+    <p>&copy; 2025 <span th:text="${companyName}">Taskify</span>. All rights reserved.</p>
+  </div>
+</div>
+</body>
+</html>
