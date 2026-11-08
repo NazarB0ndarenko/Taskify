@@ -1,5 +1,6 @@
 package lt.viko.bondarenko.service.serviceimpl;
 
+import lt.viko.bondarenko.enums.report.ReportType;
 import lt.viko.bondarenko.exception.MailServiceException;
 import lt.viko.bondarenko.service.MailSendingService;
 import jakarta.mail.internet.MimeMessage;
@@ -11,6 +12,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
+
 
 @Slf4j
 @Service
@@ -49,6 +51,34 @@ public class MailSendingServiceImpl implements MailSendingService {
         } catch (Exception e) {
             log.error("Exception occurred while sending project invitation email to {}. Exception details: {}", toEmail, e.getMessage());
             throw new MailServiceException("Exception occurred while sending project invitation email to " + toEmail);
+        }
+    }
+
+    public void sendBanNotification(String toEmail, ReportType reportType){
+        Context context = new Context();
+        if (reportType == ReportType.RULES_VIOLATION) {
+            context.setVariable("reason", "rules violation");
+        } else {
+            context.setVariable("reason", reportType.toString().toLowerCase());
+        }
+        context.setVariable("companyName", company);
+        String html = templateEngine.process("banTemplateHtml", context);
+
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
+
+        try {
+            log.info("sending ban notification for email: {}", toEmail);
+
+            helper.setText(html, true);
+            helper.setTo(toEmail);
+            helper.setSubject("Ban Notification");
+            mailSender.send(mimeMessage);
+
+            log.info("ban notification email was successfully sent to email {}:", toEmail);
+        } catch (Exception e) {
+            log.error("Exception occurred while sending ban details email to {}. Exception details: {}", toEmail, e.getMessage());
+            throw new MailServiceException("Exception occurred while sending ban details email to " + toEmail);
         }
     }
 }

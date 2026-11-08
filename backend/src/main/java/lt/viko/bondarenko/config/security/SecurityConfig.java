@@ -49,8 +49,9 @@ public class SecurityConfig {
                                 .authenticated()
                                 .requestMatchers("/api/v1/user/**", "/api/v1/projects/**",
                                         "/api/v1/tasks/**", "/api/v1/notifications/**",
-                                        "/api/v1/payments/create-checkout-session")
+                                        "/api/v1/payments/create-checkout-session", "/api/v1/report/**")
                                 .hasRole("USER")
+                                .requestMatchers("/api/v1/moderator-dashboard/**").hasRole("MODERATOR")
                                 .anyRequest()
                                 .denyAll())
                         // Google sign-in (authorization-code flow). Spring validates the state parameter, the
