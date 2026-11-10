@@ -1,6 +1,10 @@
 package lt.viko.bondarenko.service;
 
+import lt.viko.bondarenko.enums.report.ReportType;
+
 public interface MailSendingService {
+    void sendBanNotification(String toEmail, ReportType reportType);
+
     /**
      * Emails a project invitation with a link to the page where it can be accepted or declined.
      *

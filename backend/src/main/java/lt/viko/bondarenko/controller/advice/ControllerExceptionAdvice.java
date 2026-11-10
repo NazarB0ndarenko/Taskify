@@ -6,12 +6,16 @@ import lt.viko.bondarenko.exception.AlreadyExistsException;
 import lt.viko.bondarenko.exception.AuthenticationRuntimeException;
 import lt.viko.bondarenko.exception.EmailAlreadyInUseException;
 import lt.viko.bondarenko.exception.EntityNotFoundException;
+import lt.viko.bondarenko.exception.FileUploadException;
 import lt.viko.bondarenko.exception.ForbiddenException;
+import lt.viko.bondarenko.exception.IllegalFileNameException;
+import lt.viko.bondarenko.exception.IllegalFileTypeException;
 import lt.viko.bondarenko.exception.InvalidInputException;
 import lt.viko.bondarenko.exception.InvalidInteractionException;
 import lt.viko.bondarenko.exception.MailServiceException;
 import lt.viko.bondarenko.exception.MaxParticipantsReachedException;
 import lt.viko.bondarenko.exception.OAuth2Exception;
+import lt.viko.bondarenko.exception.ReportNotFoundException;
 import lt.viko.bondarenko.exception.UserAlreadyMemberException;
 import lt.viko.bondarenko.util.ErrorMessage;
 
@@ -56,6 +60,26 @@ public class ControllerExceptionAdvice {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorMessage> badCredentialsHandler() {
         return error("You password is incorrect", HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(FileUploadException.class)
+    public ResponseEntity<ErrorMessage> fileUploadHandler() {
+        return error("Error while saving file to S3 bucket", HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(IllegalFileTypeException.class)
+    public ResponseEntity<ErrorMessage> illegalFileTypeHandler() {
+        return error("File type is not supported", HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(IllegalFileNameException.class)
+    public ResponseEntity<ErrorMessage> illegalFileNameHandler() {
+        return error("Invalid file name or missing extension", HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ReportNotFoundException.class)
+    public ResponseEntity<ErrorMessage> reportNotFoundHandler() {
+        return error("Report not found", HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MailServiceException.class)
