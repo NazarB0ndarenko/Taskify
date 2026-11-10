@@ -12,6 +12,8 @@ import EntranceLayout from "./ui/EntranceLayout";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import OAuthCallback from "./pages/OAuthCallback";
+import Reports from "./pages/Reports";
+import Moderation from "./pages/Moderation";
 import RequireRole from "./features/authentication/RequireRole";
 import { ROLES } from "./helpers/roles";
 import { AuthProvider } from "./context/AuthContext";
@@ -83,6 +85,10 @@ function App() {
                     <Route path="invitations" element={<Invitations />} />
                     <Route path="applications" element={<Applications />} />
                   </Route>
+                  <Route path="reports" element={<Reports />} />
+                </Route>
+                <Route element={<RequireRole role={ROLES.MODERATOR} />}>
+                  <Route path="moderation" element={<Moderation />} />
                 </Route>
               </Route>
               <Route element={<EntranceLayout />}>

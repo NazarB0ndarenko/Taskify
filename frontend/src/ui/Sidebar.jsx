@@ -4,6 +4,7 @@ import Logo from "./Logo";
 import { IoDocumentsSharp, IoDocumentLock } from "react-icons/io5";
 import Footer from "./Footer";
 import { FaArrowsTurnToDots } from "react-icons/fa6";
+import { MdOutlineReportProblem, MdOutlineShield } from "react-icons/md";
 import { useAuthContext } from "../context/AuthContext";
 import { ROLES } from "../helpers/roles";
 
@@ -63,7 +64,9 @@ const NAVIGATION = {
     { to: "/projects-all", icon: <IoDocumentsSharp />, label: "All Projects" },
     { to: "/projects-mine", icon: <IoDocumentLock />, label: "My Projects" },
     { to: "/interactions", icon: <FaArrowsTurnToDots />, label: "Interactions" },
+    { to: "/reports", icon: <MdOutlineReportProblem />, label: "Reports" },
   ],
+  [ROLES.MODERATOR]: [{ to: "/moderation", icon: <MdOutlineShield />, label: "Moderation" }],
 };
 
 function Sidebar() {
