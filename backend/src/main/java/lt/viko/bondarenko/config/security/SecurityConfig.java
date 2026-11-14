@@ -51,6 +51,7 @@ public class SecurityConfig {
                                         "/api/v1/tasks/**", "/api/v1/notifications/**",
                                         "/api/v1/payments/create-checkout-session", "/api/v1/report/**")
                                 .hasRole("USER")
+                                .requestMatchers("/api/v1/admin-dashboard/**").hasRole("ADMIN")
                                 .requestMatchers("/api/v1/moderator-dashboard/**").hasRole("MODERATOR")
                                 .anyRequest()
                                 .denyAll())

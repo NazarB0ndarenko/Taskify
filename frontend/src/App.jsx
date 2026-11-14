@@ -14,6 +14,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import OAuthCallback from "./pages/OAuthCallback";
 import Reports from "./pages/Reports";
 import Moderation from "./pages/Moderation";
+import Admin from "./pages/Admin";
 import RequireRole from "./features/authentication/RequireRole";
 import { ROLES } from "./helpers/roles";
 import { AuthProvider } from "./context/AuthContext";
@@ -89,6 +90,9 @@ function App() {
                 </Route>
                 <Route element={<RequireRole role={ROLES.MODERATOR} />}>
                   <Route path="moderation" element={<Moderation />} />
+                </Route>
+                <Route element={<RequireRole role={ROLES.ADMIN} />}>
+                  <Route path="admin" element={<Admin />} />
                 </Route>
               </Route>
               <Route element={<EntranceLayout />}>
