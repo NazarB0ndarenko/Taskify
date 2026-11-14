@@ -4,7 +4,7 @@ import Logo from "./Logo";
 import { IoDocumentsSharp, IoDocumentLock } from "react-icons/io5";
 import Footer from "./Footer";
 import { FaArrowsTurnToDots } from "react-icons/fa6";
-import { MdOutlineReportProblem, MdOutlineShield } from "react-icons/md";
+import { MdOutlineReportProblem, MdOutlineShield, MdOutlineAdminPanelSettings } from "react-icons/md";
 import { useAuthContext } from "../context/AuthContext";
 import { ROLES } from "../helpers/roles";
 
@@ -67,6 +67,9 @@ const NAVIGATION = {
     { to: "/reports", icon: <MdOutlineReportProblem />, label: "Reports" },
   ],
   [ROLES.MODERATOR]: [{ to: "/moderation", icon: <MdOutlineShield />, label: "Moderation" }],
+  [ROLES.ADMIN]: [
+    { to: "/admin", icon: <MdOutlineAdminPanelSettings />, label: "Administration" },
+  ],
 };
 
 function Sidebar() {
