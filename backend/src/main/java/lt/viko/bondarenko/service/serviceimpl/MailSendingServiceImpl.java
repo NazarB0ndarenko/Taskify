@@ -25,6 +25,31 @@ public class MailSendingServiceImpl implements MailSendingService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
 
+    public void sendCode(String toEmail, String code){
+
+        Context context = new Context();
+        context.setVariable("approvalCode", code);
+        context.setVariable("companyName", company);
+        String html = templateEngine.process("templateHtml", context);
+
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
+
+        try {
+            log.info("sending verification code for email: {}", toEmail);
+
+            helper.setText(html, true);
+            helper.setTo(toEmail);
+            helper.setSubject("Welcome to Our Service!");
+            mailSender.send(mimeMessage);
+
+            log.info("verification email was successfully sent to email {}:", toEmail);
+        } catch (Exception e) {
+            log.error("Exception occurred while sending verification email to {}. Exception details: {}", toEmail, e.getMessage());
+            throw new MailServiceException("Exception occurred while sending verification email to " + toEmail);
+        }
+    }
+
     @Override
     public void sendProjectInvitation(String toEmail, String recipientName, String projectTitle, String inviterName,
             String invitationUrl) {
