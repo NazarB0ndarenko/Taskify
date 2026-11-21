@@ -16,7 +16,7 @@ const FullPage = styled.div`
 function ProtectedRoute({ children }) {
   const { user, isAuthenticating } = useAuthContext();
   const location = useLocation();
-  const canEnter = !isAuthenticating && Boolean(user);
+  const canEnter = !isAuthenticating && user?.emailVerified;
 
   // the user has arrived where they wanted to go: forget the remembered page
   useEffect(() => {
@@ -37,6 +37,12 @@ function ProtectedRoute({ children }) {
     // e.g. an invitation link opened while signed out: come back here after signing in
     saveReturnPath(location.pathname + location.search);
     return <Navigate to="/login" replace />;
+  }
+
+  // signed in, but the email still has to be verified before the app can be used
+  if (!user.emailVerified) {
+    saveReturnPath(location.pathname + location.search);
+    return <Navigate to="/verify-email" replace />;
   }
 
   return <div>{children}</div>;
