@@ -94,6 +94,19 @@ describe("OAuth callback", () => {
     unmount();
   });
 
+  it("sends Google users with an unverified email to the verification page", async () => {
+    axios.get.mockResolvedValue({ data: { ...USER, emailVerified: false } });
+
+    const { container, unmount } = render(
+      <App path="/oauth2/callback#token=app.jwt.token" />
+    );
+    await flush();
+    await flush();
+
+    expect(container.textContent).toContain("verify email page");
+    expect(container.textContent).not.toContain("dashboard");
+    unmount();
+  });
 
   it("shows the backend's error reason and returns to the login page", async () => {
     const { container, unmount } = render(

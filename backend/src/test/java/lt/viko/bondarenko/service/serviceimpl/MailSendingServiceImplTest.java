@@ -103,4 +103,11 @@ class MailSendingServiceImplTest {
         assertThatThrownBy(() -> service.sendProjectInvitation("ivan@x.lt", "Ivan", "Demo", "Olivia", LINK))
                 .isInstanceOf(MailServiceException.class);
     }
+
+    @Test
+    void verificationEmail_stillRendersTheCode() throws Exception {
+        service.sendCode("ivan@x.lt", "123456");
+
+        assertThat(html(sentMessage())).contains("123456");
+    }
 }
