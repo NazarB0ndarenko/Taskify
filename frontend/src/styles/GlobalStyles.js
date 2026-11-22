@@ -52,6 +52,7 @@ const GlobalStyles = createGlobalStyle`
     --color-red-800: #991b1b;
 
     --backdrop-color: rgba(255, 255, 255, 0.1);
+    --color-table-border: var(--color-grey-200);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
     --shadow-md: 0px 0.6rem 2.4rem rgba(0, 0, 0, 0.06);
@@ -96,6 +97,7 @@ const GlobalStyles = createGlobalStyle`
     --color-red-800: #991b1b;
 
     --backdrop-color: rgba(0, 0, 0, 0.3);
+    --color-table-border: var(--color-grey-300);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0px 0.6rem 2.4rem rgba(0, 0, 0, 0.3);
@@ -124,6 +126,7 @@ html {
 body {
   font-family: "Poppins", sans-serif;
   color: var(--color-grey-700);
+  background-color: var(--color-grey-0);
 
   transition: color 0.3s, background-color 0.3s;
   min-height: 100vh;
@@ -169,6 +172,13 @@ button:has(svg) {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* keyboard focus for links (buttons and inputs get theirs above) */
+a:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+  border-radius: var(--border-radius-tiny);
 }
 /*
 FOR DARK MODE
