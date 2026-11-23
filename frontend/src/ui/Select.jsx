@@ -8,7 +8,8 @@ const Select = styled.select`
   padding: 0.8rem 1.2rem;
   font-size: 1.4rem;
   box-shadow: var(--shadow-sm);
-  min-width: 18rem;
+  min-width: ${({ $compact }) => ($compact ? "12rem" : "18rem")};
+  max-width: 100%;
 `;
 
 export default Select;

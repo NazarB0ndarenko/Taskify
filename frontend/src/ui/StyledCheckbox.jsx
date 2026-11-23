@@ -3,7 +3,7 @@ import styled from "styled-components";
 export const StyledCheckbox = styled.div`
   display: flex;
   gap: 1.6rem;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
 
   & input[type="checkbox"] {
