@@ -10,6 +10,13 @@ export const StyledTable = styled.table`
   th {
     padding: 1.2rem;
     text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   thead tr {
@@ -26,20 +33,15 @@ export const StyledTable = styled.table`
 
   tfoot tr td {
     padding: 0;
-    ${({ hasFooter }) => !hasFooter && `border: none`}
+    ${({ $hasFooter }) => !$hasFooter && `border: none`}
   }
 
-  .delete-btn {
-    color: var(--color-active);
+  /* rows are highlighted instead of scaled: scaling overlapped neighbours and was clipped by scroll containers */
+  tbody tr {
+    transition: background-color 200ms;
   }
-
-  tbody {
-    tr {
-      transition: all 300ms;
-    }
-    tr:hover {
-      transform: scale(1.1);
-    }
+  tbody tr:hover {
+    background-color: var(--color-brand-100);
   }
 
   td p {
@@ -48,4 +50,13 @@ export const StyledTable = styled.table`
     align-items: center;
     height: 100%;
   }
+`;
+
+/** Buttons inside a table cell; they wrap instead of stretching the column. */
+export const CellActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
 `;

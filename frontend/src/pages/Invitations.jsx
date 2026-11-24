@@ -1,30 +1,31 @@
 import { useAuthContext } from "../context/AuthContext";
 import Heading from "../ui/Heading";
-import { Link } from "react-router-dom";
 import { TableContainer } from "../ui/TableContainer";
+import Panel from "../ui/Panel";
 import { OptionParameter } from "../ui/OptionParameter";
 import useUserInteractions from "../features/interactions/useUserInteractions";
 import { UserInvitations } from "../features/interactions/UserInvitations";
-import Button from "../ui/Button";
+import ButtonLink from "../ui/ButtonLink";
 
 function Invitations() {
   const { logout } = useAuthContext();
-  const {
-    interactions: invtations,
-  } = useUserInteractions("invitations", logout);
+  const { interactions: invtations } = useUserInteractions(
+    "invitations",
+    logout,
+  );
   return (
     <>
       <Heading spacing={2} as="h1">
         My Invitations
       </Heading>
       <TableContainer>
-        <UserInvitations invitations={invtations} />
+        <Panel>
+          <UserInvitations invitations={invtations} />
+        </Panel>
         <OptionParameter style={{ display: "flex", justifyContent: "center" }}>
-          <Link to="/interactions/applications">
-            <Button variation="primary" size="large">
-              Check applications
-            </Button>
-          </Link>
+          <ButtonLink to="/interactions/applications" $size="large">
+            Check applications
+          </ButtonLink>
         </OptionParameter>
       </TableContainer>
     </>

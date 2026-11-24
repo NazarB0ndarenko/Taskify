@@ -6,15 +6,17 @@ import Pagination from "../ui/Pagination";
 import { useSearchParams } from "react-router-dom";
 import SortingFiltration from "../features/projects/SortingFiltration";
 import { TableContainer } from "../ui/TableContainer";
+import Panel from "../ui/Panel";
 import useMyProjects from "../features/projects/useMyProjects";
 import styled from "styled-components";
 import CreateProjectButton from "../features/projects/CreateProjectButton";
-import { HiddenPlaceholder } from "../ui/HiddenPlaceholder";
 
 const HeadingWrapper = styled.div`
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 1.6rem;
 `;
 
 function MyProjectsPage() {
@@ -31,39 +33,41 @@ function MyProjectsPage() {
 
   const { logout } = useAuthContext();
 
-  const { projects, totalPages, isError } =
-    useMyProjects({
-      page,
-      size,
-      sortDirection,
-      sortBy,
-      logout,
-    });
+  const { projects, totalPages, isError } = useMyProjects({
+    page,
+    size,
+    sortDirection,
+    sortBy,
+    logout,
+  });
 
+  // keep the page in range; only navigate when it actually changes, so the effect cannot loop
   useEffect(() => {
-    if (page < 1 || isError) {
-      searchParams.set("page", 1 + "");
-      setSearchParams(searchParams);
-    } else if (page > totalPages) {
-      searchParams.set("page", totalPages + "");
+    let validPage = page;
+    if (page < 1 || isError) validPage = 1;
+    else if (totalPages > 0 && page > totalPages) validPage = totalPages;
+
+    if (validPage !== page) {
+      searchParams.set("page", `${validPage}`);
       setSearchParams(searchParams);
     }
-  }, [page, totalPages, isError]);
+  }, [page, totalPages, isError, searchParams, setSearchParams]);
 
   return (
     <>
+      <HeadingWrapper>
+        <Heading spacing={2} as="h1">
+          My Projects
+        </Heading>
+        <CreateProjectButton size="medium" />
+      </HeadingWrapper>
       <TableContainer>
-        <HeadingWrapper>
-          <Heading spacing={2} as="h1">
-            My Projects
-          </Heading>
-          <CreateProjectButton size="medium" />
-        </HeadingWrapper>
-        <HiddenPlaceholder />
-        <MyProjects
-          pagination={<Pagination pagesTotal={totalPages} />}
-          data={projects}
-        />
+        <Panel>
+          <MyProjects
+            pagination={<Pagination pagesTotal={totalPages} />}
+            data={projects}
+          />
+        </Panel>
         <SortingFiltration />
       </TableContainer>
     </>

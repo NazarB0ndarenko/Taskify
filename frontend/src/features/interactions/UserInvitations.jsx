@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { StyledTable } from "../../ui/StyledTable";
+import { CellActions, StyledTable } from "../../ui/StyledTable";
+import TableScroll from "../../ui/TableScroll";
 import { Modal } from "../../ui/Modal";
 import Button from "../../ui/Button";
 import ConfirmForm from "../projects/ConfirmForm";
@@ -22,12 +23,6 @@ const Notice = styled.p`
   border-radius: 8px;
   color: var(--color-yellow-700);
   background-color: var(--color-yellow-100);
-`;
-
-const Th = styled.th`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
 `;
 
 export const UserInvitations = ({ invitations }) => {
@@ -56,68 +51,72 @@ export const UserInvitations = ({ invitations }) => {
   return (
     <>
       {notice}
-      <StyledTable hasFooter={false}>
-        <thead>
-          <tr>
-            <th>Project Id</th>
-            <th>Project</th>
-            <th>Sent on</th>
-            <th>Owner</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {invitations?.map((invitation) => {
-            return (
-              <tr
-                key={invitation.id}
-                style={invitation.id === linkedId ? highlighted : undefined}
-                aria-current={invitation.id === linkedId ? "true" : undefined}
-              >
-                <th>{invitation.project.id}</th>
-                <th>{invitation.project.title}</th>
-                <th>{formatDate(invitation.initAt)}</th>
-                <th>
-                  <PersonInfo person={invitation.owner} />
-                </th>
-                <Th>
-                  <Modal
-                    triggerElement={
-                      <Button size="small" variation="primary">
-                        Accept
-                      </Button>
-                    }
-                  >
-                    <ConfirmForm
-                      action={async () =>
-                        acceptInvitation(invitation.id, queryClient)
-                      }
-                    >
-                      Are you sure you want to accept this invitation?
-                    </ConfirmForm>
-                  </Modal>
+      <TableScroll>
+        <StyledTable $hasFooter={false}>
+          <thead>
+            <tr>
+              <th>Project Id</th>
+              <th>Project</th>
+              <th>Sent on</th>
+              <th>Owner</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {invitations?.map((invitation) => {
+              return (
+                <tr
+                  key={invitation.id}
+                  style={invitation.id === linkedId ? highlighted : undefined}
+                  aria-current={invitation.id === linkedId ? "true" : undefined}
+                >
+                  <td>{invitation.project.id}</td>
+                  <td>{invitation.project.title}</td>
+                  <td>{formatDate(invitation.initAt)}</td>
+                  <td>
+                    <PersonInfo person={invitation.owner} />
+                  </td>
+                  <td>
+                    <CellActions>
+                      <Modal
+                        triggerElement={
+                          <Button size="small" variation="primary">
+                            Accept
+                          </Button>
+                        }
+                      >
+                        <ConfirmForm
+                          action={async () =>
+                            acceptInvitation(invitation.id, queryClient)
+                          }
+                        >
+                          Are you sure you want to accept this invitation?
+                        </ConfirmForm>
+                      </Modal>
 
-                  <Modal
-                    triggerElement={
-                      <Button size="small" variation="danger">
-                        Decline
-                      </Button>
-                    }
-                  >
-                    <ConfirmForm
-                      action={async () =>
-                        declineInvitation(invitation.id, queryClient)
-                      }
-                    >
-                      Are you sure you want to decline this invitation?
-                    </ConfirmForm>
-                  </Modal>
-                </Th>
-              </tr>
-            );
-          })}
-        </tbody>
-      </StyledTable>
+                      <Modal
+                        triggerElement={
+                          <Button size="small" variation="danger">
+                            Decline
+                          </Button>
+                        }
+                      >
+                        <ConfirmForm
+                          action={async () =>
+                            declineInvitation(invitation.id, queryClient)
+                          }
+                        >
+                          Are you sure you want to decline this invitation?
+                        </ConfirmForm>
+                      </Modal>
+                    </CellActions>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </StyledTable>
+      </TableScroll>
     </>
   );
 };

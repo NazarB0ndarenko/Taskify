@@ -8,6 +8,8 @@ import TableScroll from "../../ui/TableScroll";
 
 const Pager = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
   justify-content: space-between;
   align-items: center;
   font-size: 1.4rem;
@@ -20,7 +22,7 @@ function ReportQueue({ reports, page, pageSize, onPageChange, onReview }) {
   return (
     <>
       <TableScroll>
-        <StyledTable hasFooter={false}>
+        <StyledTable $hasFooter={false}>
           <thead>
             <tr>
               <th>#</th>

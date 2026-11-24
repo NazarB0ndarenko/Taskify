@@ -8,34 +8,31 @@ import React, {
 import { createPortal } from "react-dom";
 import { IoMdCloseCircle } from "react-icons/io";
 import styled from "styled-components";
+import { media } from "../styles/breakpoints";
 
 const Overlay = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 1000;
-  width: 100vw;
-  height: 100vh;
   background-color: #00000049;
   backdrop-filter: blur(12px);
 `;
 
 const Window = styled.div`
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
   position: absolute;
   top: 50%;
   left: 50%;
-  padding: 5rem;
+  padding: 4.8rem 4.8rem 4rem;
   background-color: var(--color-grey-0);
-  border-radius: 3px;
-  border: 2px solid var(--color-table-border);
+  border: 1px solid var(--color-table-border);
+  border-radius: 2rem;
   max-height: 90vh;
+  max-width: 92vw;
   overflow-y: auto;
-  max-width: 90vw;
-  border-radius: 20px;
 
   opacity: 0;
-  animation: fadeInFromBottom 700ms ease-in-out forwards;
+  animation: fadeInFromBottom 400ms ease-in-out forwards;
 
   @keyframes fadeInFromBottom {
     from {
@@ -47,14 +44,25 @@ const Window = styled.div`
       transform: translate(-50%, -50%);
     }
   }
+
+  ${media.mobile} {
+    padding: 4.8rem 2rem 2.4rem;
+    border-radius: 1.6rem;
+  }
 `;
 
 const CloseBtn = styled.button`
   position: absolute;
-  top: 2rem;
-  right: 2rem;
+  top: 1.6rem;
+  right: 1.6rem;
   border: none;
   background: none;
+  color: var(--color-grey-500);
+  border-radius: 50%;
+
+  &:hover {
+    color: var(--color-brand-600);
+  }
 `;
 
 const ModalContext = createContext(undefined);
