@@ -12,39 +12,60 @@ import toast from "react-hot-toast";
 import { useAuthContext } from "../../context/AuthContext";
 import { useModalContext } from "../../ui/Modal";
 import TaskAssignedTo from "./TaskAssignedTo";
+import Select from "../../ui/Select";
+import { media } from "../../styles/breakpoints";
 
 const TaskInfo = styled.div`
-  width: min(70rem, 80vw);
+  width: min(76rem, 82vw);
   display: flex;
   flex-direction: column;
   gap: 2rem;
 `;
 
 const InfoUnit = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start;
+
   p {
     font-style: italic;
+    overflow-wrap: anywhere;
   }
 `;
 
 const Units = styled.div`
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.6rem;
 `;
 
 const Row = styled.div`
   display: flex;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 3.2rem;
 
-  @media (max-width: 768px) {
+  /* title row: keep the heading from pushing the buttons out of the dialog */
+  & > h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-right: 2.4rem; /* clear of the dialog's close button */
+  }
+
+  ${media.tablet} {
     flex-direction: column;
+    gap: 2.4rem;
   }
 `;
 
 const Actions = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+  align-self: flex-start;
+  flex-shrink: 0;
 `;
 
 const TASK_STATUSES = [
@@ -95,7 +116,7 @@ function TaskPopup({ task, onTaskChange = () => {} }) {
   return (
     <TaskInfo>
       <Row>
-        <Heading>{task.title}</Heading>
+        <Heading as="h2">{task.title}</Heading>
         {canManageTasks && !isEditing && (
           <Actions>
             <Button variation="secondary" onClick={() => setIsEditing(true)}>
@@ -118,20 +139,20 @@ function TaskPopup({ task, onTaskChange = () => {} }) {
         <Row>
           <Units>
             <InfoUnit>
-              <Heading as="h5"> Description:</Heading>
+              <Heading as="h5">Description:</Heading>
               <p>{task.description || "No description for this task..."}</p>
             </InfoUnit>
             <InfoUnit>
-              <Heading as="h5"> Priority:</Heading>
+              <Heading as="h5">Priority:</Heading>
               <p>
                 {TASK_PRIORITIES.find((p) => p.value === task.priority)
                   ?.label || "No priority for this task..."}
               </p>
             </InfoUnit>
             <InfoUnit>
-              <Heading as="h5"> Status:</Heading>
+              <Heading as="h5">Status:</Heading>
               {canManageTasks ? (
-                <select
+                <Select
                   onChange={changeStatus}
                   disabled={isChangingStatus}
                   value={task.status}
@@ -143,7 +164,7 @@ function TaskPopup({ task, onTaskChange = () => {} }) {
                       {status.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               ) : (
                 <p>
                   {TASK_STATUSES.find((s) => s.value === task.status)?.label ||
@@ -152,7 +173,7 @@ function TaskPopup({ task, onTaskChange = () => {} }) {
               )}
             </InfoUnit>
             <InfoUnit>
-              <Heading as="h5"> Deadline:</Heading>
+              <Heading as="h5">Deadline:</Heading>
               <p>
                 {task.deadline
                   ? formatDate(task.deadline)
