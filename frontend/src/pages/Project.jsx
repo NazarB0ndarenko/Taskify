@@ -1,11 +1,12 @@
 import { projectPermissions } from "../features/projects/projectPermissions";
-import { Link, Outlet, useParams } from "react-router-dom";
+import { Outlet, useParams } from "react-router-dom";
 import { useAuthContext } from "../context/AuthContext";
 import useProject from "../features/projects/useProject";
 import Heading from "../ui/Heading";
 import styled from "styled-components";
 import Spinner from "../ui/Spinner";
 import Button from "../ui/Button";
+import ButtonLink from "../ui/ButtonLink";
 import { StyledEmptyMessage } from "../ui/StyledEmptyMessage";
 import { formatDate } from "../helpers/functions";
 import { createContext, useContext } from "react";
@@ -17,20 +18,29 @@ import { MyLink } from "../ui/MyLink";
 
 const HeadingRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 1.6rem;
+
+  h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const ShortInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  overflow-wrap: anywhere;
   font-style: italic;
   font-size: 1.4rem;
 `;
 
 const OptionsHolder = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 `;
 
@@ -58,7 +68,7 @@ function Project() {
   if (!project?.id || isError)
     return (
       <StyledEmptyMessage>
-        Only private project memebrs can see this page :(
+        Only members of this private project can see this page :(
         <MyLink to="/">Go home</MyLink>
       </StyledEmptyMessage>
     );
@@ -73,17 +83,17 @@ function Project() {
         </Heading>
         <OptionsHolder>
           {permissions.canViewTasks && (
-            <Link to="tasks">
-              <Button>Tasks</Button>
-            </Link>
+            <ButtonLink to="tasks" $showActive>
+              Tasks
+            </ButtonLink>
           )}
-          <Link to="members">
-            <Button>Project members</Button>
-          </Link>
+          <ButtonLink to="members" $showActive>
+            Project members
+          </ButtonLink>
           {permissions.canManageProject && (
-            <Link to="owner-panel">
-              <Button variation="danger">Owner Panel</Button>
-            </Link>
+            <ButtonLink to="owner-panel" $variation="danger" $showActive>
+              Owner Panel
+            </ButtonLink>
           )}
           {permissions.canLeave && (
             <Modal triggerElement={<Button variation="danger">Leave</Button>}>
