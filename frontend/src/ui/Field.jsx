@@ -10,7 +10,7 @@ const Field = styled.label`
   color: var(--color-grey-700);
   text-align: left;
   flex: 1;
-  min-width: 20rem;
+  min-width: min(20rem, 100%);
 
   small {
     font-weight: 400;

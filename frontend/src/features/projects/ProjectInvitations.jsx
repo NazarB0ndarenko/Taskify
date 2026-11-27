@@ -1,11 +1,13 @@
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuthContext } from "../../context/AuthContext";
 import Heading from "../../ui/Heading";
 import { OptionParameter } from "../../ui/OptionParameter";
 import { TableContainer } from "../../ui/TableContainer";
 import useProjectInteractions from "./useProjectInteractions";
 import Button from "../../ui/Button";
+import ButtonLink from "../../ui/ButtonLink";
 import { StyledTable } from "../../ui/StyledTable";
+import TableScroll from "../../ui/TableScroll";
 import { formatDate } from "../../helpers/functions";
 import { Modal } from "../../ui/Modal";
 import ConfirmForm from "./ConfirmForm";
@@ -36,55 +38,60 @@ function ProjectInvitations() {
         <InvitationForm projectId={projectId} />
       </Panel>
       <TableContainer>
-        {isLoading ? (
-          <LoadingMessage>Loading invitations…</LoadingMessage>
-        ) : invitations?.length ? (
-          <StyledTable hasFooter={true}>
-            <thead>
-              <tr>
-                <th>Email</th>
-                <th>Sent on</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invitations?.map((invitation, rowIndex) => {
-                return (
-                  <tr key={rowIndex}>
-                    <th>{invitation.user.email}</th>
-                    <th>{formatDate(invitation.initAt)}</th>
-                    <th>
-                      <Modal
-                        triggerElement={
-                          <Button size="small" variation="danger">
-                            Cancel
-                          </Button>
-                        }
-                      >
-                        <ConfirmForm
-                          action={async () =>
-                            cancelInvitation(invitation.id, queryClient)
-                          }
-                        >
-                          Are you sure you want to cancel this invitation?
-                        </ConfirmForm>
-                      </Modal>
-                    </th>
+        <Panel>
+          {isLoading ? (
+            <LoadingMessage>Loading invitations…</LoadingMessage>
+          ) : invitations?.length ? (
+            <TableScroll>
+              <StyledTable $hasFooter={true}>
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Sent on</th>
+                    <th>Action</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </StyledTable>
-        ) : (
-          emptyTable
-        )}
+                </thead>
+                <tbody>
+                  {invitations?.map((invitation, rowIndex) => {
+                    return (
+                      <tr key={rowIndex}>
+                        <td>{invitation.user.email}</td>
+                        <td>{formatDate(invitation.initAt)}</td>
+                        <td>
+                          <Modal
+                            triggerElement={
+                              <Button size="small" variation="danger">
+                                Cancel
+                              </Button>
+                            }
+                          >
+                            <ConfirmForm
+                              action={async () =>
+                                cancelInvitation(invitation.id, queryClient)
+                              }
+                            >
+                              Are you sure you want to cancel this invitation?
+                            </ConfirmForm>
+                          </Modal>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </StyledTable>
+            </TableScroll>
+          ) : (
+            emptyTable
+          )}
+        </Panel>
 
         <OptionParameter style={{ display: "flex", justifyContent: "center" }}>
-          <Link to={`/projects/${projectId}/owner-panel/applications`}>
-            <Button variation="primary" size="large">
-              Check applications
-            </Button>
-          </Link>
+          <ButtonLink
+            to={`/projects/${projectId}/owner-panel/applications`}
+            $size="large"
+          >
+            Check applications
+          </ButtonLink>
         </OptionParameter>
       </TableContainer>
     </>

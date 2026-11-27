@@ -27,7 +27,7 @@ function MyReports() {
 
   return (
     <TableScroll>
-      <StyledTable hasFooter={false}>
+      <StyledTable $hasFooter={false}>
         <thead>
           <tr>
             <th>Submitted</th>

@@ -16,11 +16,16 @@ import Heading from "../../ui/Heading";
 import LoadingMessage from "../../ui/LoadingMessage";
 import Select from "../../ui/Select";
 
+const StyledAssignedTo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+`;
+
 const List = styled.ul`
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  margin: 0.8rem 0;
 `;
 
 const Assignee = styled.li`
@@ -32,6 +37,7 @@ const Assignee = styled.li`
   padding: 0.6rem 1rem;
   border-radius: 8px;
   background-color: var(--color-brand-100);
+  overflow-wrap: anywhere;
 
   small {
     color: var(--color-grey-500);
@@ -59,7 +65,7 @@ const AssignRow = styled.div`
 
   select {
     flex: 1;
-    min-width: 16rem;
+    min-width: 14rem;
   }
 `;
 
@@ -128,7 +134,7 @@ function TaskAssignedTo({ taskId, canAssign = false }) {
   }
 
   return (
-    <div>
+    <StyledAssignedTo>
       <Heading as="h5">Assignees:</Heading>
       {assigneesQuery.isLoading ? (
         <LoadingMessage>Loading assignees…</LoadingMessage>
@@ -207,7 +213,7 @@ function TaskAssignedTo({ taskId, canAssign = false }) {
           </Button>
         </AssignRow>
       )}
-    </div>
+    </StyledAssignedTo>
   );
 }
 

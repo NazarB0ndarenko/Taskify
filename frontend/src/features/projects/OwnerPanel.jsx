@@ -16,22 +16,18 @@ import { useAuthContext } from "../../context/AuthContext";
 import { StyledCheckbox } from "../../ui/StyledCheckbox";
 import { Textarea } from "../../ui/Textarea";
 import { Outlet } from "react-router-dom";
+import Panel from "../../ui/Panel";
 
 const Main = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 5rem;
-`;
-
-const Section = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  gap: 3.2rem;
 `;
 
 const Buttons = styled.div`
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 1rem;
 `;
 
@@ -52,15 +48,6 @@ function OwnerPanel() {
     setIsPublic(oldIsPublic);
   }, [oldMaxParticipants, oldIsPublic]);
 
-  function onSubmit(e) {
-    e.preventDefault();
-    updateProject(
-      project?.id,
-      { title, description, maxParticipants, isPublic },
-      queryClient
-    );
-  }
-
   if (!canManageProject)
     return (
       <StyledEmptyMessage>
@@ -71,7 +58,7 @@ function OwnerPanel() {
 
   return (
     <Main>
-      <Section>
+      <Panel>
         <Heading as="h2">Manage project</Heading>
         <Buttons>
           <Modal
@@ -85,22 +72,23 @@ function OwnerPanel() {
             </ConfirmForm>
           </Modal>
           <Modal
-            triggerElement={<Button>Update projects info and settings</Button>}
+            triggerElement={<Button>Update project info and settings</Button>}
           >
             <ConfirmForm
-              heading="Update project seetings"
+              heading="Update project settings"
               width={70}
               action={async () =>
                 updateProject(
                   project.id,
                   { title, description, maxParticipants, isPublic },
-                  queryClient
+                  queryClient,
                 )
               }
             >
               <FormLine>
-                <label>Title</label>
+                <label htmlFor="project-settings-title">Title</label>
                 <Input
+                  id="project-settings-title"
                   name="title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -109,8 +97,11 @@ function OwnerPanel() {
                 />
               </FormLine>
               <FormLine>
-                <label>Members number (max)</label>
+                <label htmlFor="project-settings-maxParticipants">
+                  Members number (max)
+                </label>
                 <Input
+                  id="project-settings-maxParticipants"
                   name="maxParticipants"
                   value={maxParticipants}
                   onChange={(e) => setMaxParticipants(+e.target.value)}
@@ -120,9 +111,10 @@ function OwnerPanel() {
                 />
               </FormLine>
               <FormLine>
-                <label>Is public</label>
+                <label htmlFor="project-settings-isPublic">Is public</label>
                 <StyledCheckbox>
                   <input
+                    id="project-settings-isPublic"
                     name="isPublic"
                     checked={isPublic}
                     onChange={(e) => setIsPublic(e.target.checked)}
@@ -131,18 +123,21 @@ function OwnerPanel() {
                 </StyledCheckbox>
               </FormLine>
               <FormLine>
-                <label>Description</label>
+                <label htmlFor="project-settings-description">
+                  Description
+                </label>
                 <Textarea
+                  id="project-settings-description"
                   name="description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Example project name"
+                  placeholder="Short description of the project"
                 />
               </FormLine>
             </ConfirmForm>
           </Modal>
         </Buttons>
-      </Section>
+      </Panel>
       <Outlet />
     </Main>
   );

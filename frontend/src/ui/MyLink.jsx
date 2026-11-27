@@ -3,7 +3,8 @@ import styled from "styled-components";
 
 export const MyLink = styled(Link)`
   color: var(--color-indigo-700);
-  margin-top: 3rem;
+  margin-top: 1.6rem;
+  font-size: 1.6rem;
   text-decoration: underline;
 
   &:hover {

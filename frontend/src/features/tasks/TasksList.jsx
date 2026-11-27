@@ -6,6 +6,7 @@ import { Modal } from "../../ui/Modal";
 import ConfirmForm from "../projects/ConfirmForm";
 import { FormLine } from "../../ui/FormLine";
 import Input from "../../ui/Input";
+import Select from "../../ui/Select";
 import { Textarea } from "../../ui/Textarea";
 import { useState } from "react";
 import { createTask } from "../services/apiTasks";
@@ -16,22 +17,19 @@ import { useProjectContext } from "../../pages/Project";
 const Section = styled.div`
   background-color: var(--color-brand-900);
   color: var(--color-grey-0);
-  padding: 1rem 2rem 2rem;
+  padding: 1.6rem;
   border-radius: 1.2rem;
   min-width: 0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 
   display: flex;
   flex-direction: column;
+  gap: 1.2rem;
 
-  h3 {
+  h5 {
     text-align: center;
     text-transform: uppercase;
-    font-weight: 700;
-  }
-
-  button {
-    margin-top: 1rem;
+    letter-spacing: 0.1rem;
   }
 `;
 
@@ -39,7 +37,10 @@ const Cards = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin-top: 1rem;
+
+  &:empty {
+    display: none;
+  }
 `;
 
 const Card = styled.button`
@@ -49,22 +50,21 @@ const Card = styled.button`
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-
-  /* the column's "button { margin-top }" rule is meant for the add button, not for cards */
-  && {
-    margin-top: 0;
-  }
+  overflow-wrap: anywhere;
 
   background-color: var(--color-brand-200);
-  padding: 1rem 1rem;
+  padding: 1rem 1.2rem;
   font-size: 1.3rem;
-  border-radius: 3px;
+  line-height: 1.4;
+  border-radius: var(--border-radius-sm);
   color: var(--color-grey-700);
   cursor: pointer;
-  transition: all 300ms;
+  transition: transform 200ms, box-shadow 200ms;
 
+  /* lift instead of scaling, so a card never covers its neighbours */
   &:hover {
-    transform: scale(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
   }
 `;
 
@@ -123,51 +123,56 @@ function TasksList({ heading, cards, projectId, status, onOpenTask }) {
             }}
           >
             <FormLine>
-              <label>Title</label>
+              <label htmlFor="new-task-title">Title</label>
               <Input
+                id="new-task-title"
                 name="title"
-                value={title}
+                value={title ?? ""}
                 onChange={(e) => setTitle(e.target.value)}
                 type="text"
                 placeholder="Example task title"
               />
             </FormLine>
             <FormLine>
-              <label>Description</label>
+              <label htmlFor="new-task-description">Description</label>
               <Textarea
+                id="new-task-description"
                 name="description"
-                value={description}
+                value={description ?? ""}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Example task description"
               />
             </FormLine>
             <FormLine>
-              <label>Status</label>
-              <select disabled={true} value={status} id="status" name="status">
+              <label htmlFor="new-task-status">Status</label>
+              <Select disabled={true} value={status} id="new-task-status" name="status">
                 <option value="TODO">To Do</option>
                 <option value="IN_PROGRESS">In Progress</option>
                 <option value="FOR_REVIEW">For Review</option>
                 <option value="DONE">Done</option>
-              </select>
+              </Select>
             </FormLine>
             <FormLine>
-              <label>Priority</label>
-              <select
+              <label htmlFor="new-task-priority">Priority</label>
+              <Select
+                id="new-task-priority"
                 name="priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
+                value={priority ?? ""}
+                onChange={(e) => setPriority(e.target.value || null)}
               >
+                <option value="">No priority</option>
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
                 <option value="HIGH">High</option>
                 <option value="CRITICAL">Critical</option>
-              </select>
+              </Select>
             </FormLine>
             <FormLine>
-              <label>Deadline</label>
+              <label htmlFor="new-task-deadline">Deadline</label>
               <Input
+                id="new-task-deadline"
                 name="deadline"
-                value={deadline}
+                value={deadline ?? ""}
                 onChange={(e) => setDeadline(e.target.value)}
                 type="datetime-local"
               />

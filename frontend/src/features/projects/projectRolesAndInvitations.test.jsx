@@ -74,8 +74,9 @@ function withProjectRole(role, ui) {
 }
 
 const text = () => document.body.textContent;
+// buttons and button-styled links (project navigation such as "Tasks" or "Owner Panel" is a link)
 const button = (label) =>
-  [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === label);
+  [...document.querySelectorAll("button, a")].find((b) => b.textContent.trim() === label);
 
 beforeEach(() => {
   jest.clearAllMocks();

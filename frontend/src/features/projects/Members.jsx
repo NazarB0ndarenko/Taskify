@@ -16,6 +16,11 @@ import { changeMemberRole, kickMember } from "../services/apiProjects";
 import { errorParser } from "../../helpers/functions";
 import { PROJECT_ROLES } from "./projectPermissions";
 import { useQueryClient } from "@tanstack/react-query";
+import Select from "../../ui/Select";
+import Panel from "../../ui/Panel";
+import TableScroll from "../../ui/TableScroll";
+import LoadingMessage from "../../ui/LoadingMessage";
+import NoDataMessage from "../../ui/NoDataMessage";
 
 const ROLE_LABELS = { OWNER: "Owner", MANAGER: "Manager", USER: "Member" };
 
@@ -59,18 +64,17 @@ function Members() {
     }
   }
 
-  if (isLoading || members?.length === 0) return null;
-
-  const columns = Object.keys(members[0]);
+  const columnCount = canManageProject ? 6 : 5;
   return (
-    <>
+    <Panel>
       <HeaderLine>
-        <Heading spacing={2} as="h1">
+        <Heading spacing={2} as="h2">
           Project members
         </Heading>
         <SelectUnit>
           <label htmlFor="sortDirection">Sort direction</label>
-          <select
+          <Select
+            $compact
             onChange={(e) => {
               searchParams.set("sortDirection", e.target.value);
               setSearchParams(searchParams);
@@ -81,82 +85,93 @@ function Members() {
           >
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
-          </select>
+          </Select>
         </SelectUnit>
       </HeaderLine>
-      <StyledTable style={{ width: "70%", margin: "0 auto" }} hasFooter={true}>
-        <thead>
-          <tr>
-            <th>Id</th>
-            <th>Name</th>
-            <th>Surname</th>
-            <th>Join date</th>
-            <th>Role</th>
-            {canManageProject && <th>Action</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((member, rowIndex) => {
-            return (
-              <tr key={rowIndex}>
-                <td>{member.projectMemberId}</td>
-                <td>{member.firstName}</td>
-                <td>{member.lastName}</td>
-                <td>{formatDate(member.joinDate)}</td>
-                <td>
-                  {/* the owner can make members managers and back; the owner's own role is fixed */}
-                  {canManageProject &&
-                  member.projectRole !== PROJECT_ROLES.OWNER ? (
-                    <select
-                      aria-label={`Role of ${member.email}`}
-                      value={member.projectRole}
-                      disabled={changingMemberId === member.projectMemberId}
-                      onChange={(e) => changeRole(member, e.target.value)}
-                    >
-                      <option value={PROJECT_ROLES.USER}>
-                        {ROLE_LABELS.USER}
-                      </option>
-                      <option value={PROJECT_ROLES.MANAGER}>
-                        {ROLE_LABELS.MANAGER}
-                      </option>
-                    </select>
-                  ) : (
-                    ROLE_LABELS[member.projectRole] || member.projectRole
-                  )}
-                </td>
-                <td>
-                  {canManageProject && userId !== member.userId && (
-                    <Modal
-                      triggerElement={
-                        <Button size="small" variation="danger">
-                          Remove from project
-                        </Button>
-                      }
-                    >
-                      <ConfirmForm
-                        action={async () =>
-                          kickMember(member.projectMemberId, queryClient)
-                        }
-                      >
-                        Are you sure you want to remove this member from the
-                        project?
-                      </ConfirmForm>
-                    </Modal>
-                  )}
+      {isLoading ? (
+        <LoadingMessage>Loading members…</LoadingMessage>
+      ) : !members?.length ? (
+        <NoDataMessage subject="members" />
+      ) : (
+        <TableScroll>
+          <StyledTable $hasFooter={true}>
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Join date</th>
+                <th>Role</th>
+                {canManageProject && <th>Action</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((member, rowIndex) => {
+                return (
+                  <tr key={rowIndex}>
+                    <td>{member.projectMemberId}</td>
+                    <td>{member.firstName}</td>
+                    <td>{member.lastName}</td>
+                    <td>{formatDate(member.joinDate)}</td>
+                    <td>
+                      {/* the owner can make members managers and back; the owner's own role is fixed */}
+                      {canManageProject &&
+                      member.projectRole !== PROJECT_ROLES.OWNER ? (
+                        <Select
+                          $compact
+                          aria-label={`Role of ${member.email}`}
+                          value={member.projectRole}
+                          disabled={changingMemberId === member.projectMemberId}
+                          onChange={(e) => changeRole(member, e.target.value)}
+                        >
+                          <option value={PROJECT_ROLES.USER}>
+                            {ROLE_LABELS.USER}
+                          </option>
+                          <option value={PROJECT_ROLES.MANAGER}>
+                            {ROLE_LABELS.MANAGER}
+                          </option>
+                        </Select>
+                      ) : (
+                        ROLE_LABELS[member.projectRole] || member.projectRole
+                      )}
+                    </td>
+                    {canManageProject && (
+                      <td>
+                        {userId !== member.userId && (
+                          <Modal
+                            triggerElement={
+                              <Button size="small" variation="danger">
+                                Remove from project
+                              </Button>
+                            }
+                          >
+                            <ConfirmForm
+                              action={async () =>
+                                kickMember(member.projectMemberId, queryClient)
+                              }
+                            >
+                              Are you sure you want to remove this member from
+                              the project?
+                            </ConfirmForm>
+                          </Modal>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td className="footer-pagination" colSpan={columnCount}>
+                  <Pagination pagesTotal={totalPages} />
                 </td>
               </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td className="footer-pagination" colSpan={columns.length}>
-              <Pagination pagesTotal={totalPages} />
-            </td>
-          </tr>
-        </tfoot>
-      </StyledTable>
-    </>
+            </tfoot>
+          </StyledTable>
+        </TableScroll>
+      )}
+    </Panel>
   );
 }
 

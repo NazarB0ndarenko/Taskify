@@ -33,13 +33,14 @@ function CreateProjectButton({ size = "small" }) {
       }
     >
       <ConfirmForm
-        heading="Create a new form"
+        heading="Create a new project"
         width={50}
         action={async () => createProject(formData, queryClient)}
       >
         <FormLine>
-          <label>Title</label>
+          <label htmlFor="new-project-title">Title</label>
           <Input
+            id="new-project-title"
             name="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -48,8 +49,9 @@ function CreateProjectButton({ size = "small" }) {
           />
         </FormLine>
         <FormLine>
-          <label>Members number (max)</label>
+          <label htmlFor="new-project-maxParticipants">Members number (max)</label>
           <Input
+            id="new-project-maxParticipants"
             name="maxParticipants"
             value={maxParticipants}
             onChange={(e) => setMaxPaticipants(+e.target.value)}
@@ -59,9 +61,10 @@ function CreateProjectButton({ size = "small" }) {
           />
         </FormLine>
         <FormLine>
-          <label>Is public</label>
+          <label htmlFor="new-project-isPublic">Is public</label>
           <StyledCheckbox>
             <input
+              id="new-project-isPublic"
               name="isPublic"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
@@ -70,12 +73,13 @@ function CreateProjectButton({ size = "small" }) {
           </StyledCheckbox>
         </FormLine>
         <FormLine>
-          <label>Description</label>
+          <label htmlFor="new-project-description">Description</label>
           <Textarea
+            id="new-project-description"
             name="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Example project name"
+            placeholder="Short description of the project"
           />
         </FormLine>
       </ConfirmForm>

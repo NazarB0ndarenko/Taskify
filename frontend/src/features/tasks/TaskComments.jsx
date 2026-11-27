@@ -15,23 +15,40 @@ import LoadingMessage from "../../ui/LoadingMessage";
 import { Modal } from "../../ui/Modal";
 import { Textarea } from "../../ui/Textarea";
 
+const StyledTaskComments = styled.div`
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  & > button {
+    align-self: flex-end;
+  }
+`;
+
 const Comments = styled.div`
-  max-height: 20rem;
+  max-height: 24rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin-bottom: 1rem;
 `;
 
 const Comment = styled.div`
   background-color: var(--color-brand-200);
-  padding: 1rem;
-  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  border-radius: var(--border-radius-md);
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 `;
 
 const Meta = styled.div`
+  color: var(--color-grey-600);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
@@ -92,7 +109,7 @@ function TaskComments({ taskId }) {
   }
 
   return (
-    <div>
+    <StyledTaskComments>
       <Heading as="h5">Comments:</Heading>
       {isLoading ? (
         <LoadingMessage>Loading comments…</LoadingMessage>
@@ -137,7 +154,7 @@ function TaskComments({ taskId }) {
       <Button onClick={sendComment} disabled={isSending || !comment.trim()}>
         {isSending ? "Sending…" : "Send"}
       </Button>
-    </div>
+    </StyledTaskComments>
   );
 }
 

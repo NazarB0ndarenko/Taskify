@@ -6,16 +6,13 @@ const rotate = keyframes`
   }
 `;
 
+/* in normal flow, so it centres inside whatever holds it (full-page wrappers, the content column, dialogs) */
 const Container = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: transparent;
-  margin-top: 10%;
+  padding: 6.4rem 0;
 `;
 
 const StyledSpinner = styled.div`
@@ -28,12 +25,11 @@ const StyledSpinner = styled.div`
     conic-gradient(#0000 30%, #4f46e5);
   -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - 10px), #000 0);
   animation: ${rotate} 1.5s infinite linear;
-  z-index: 1000;
 `;
 
 function Spinner() {
   return (
-    <Container>
+    <Container role="status" aria-label="Loading">
       <StyledSpinner />
     </Container>
   );

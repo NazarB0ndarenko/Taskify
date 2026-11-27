@@ -72,7 +72,7 @@ function Moderators() {
         <NoDataMessage subject="moderators" />
       ) : (
         <TableScroll>
-          <StyledTable hasFooter={false}>
+          <StyledTable $hasFooter={false}>
             <thead>
               <tr>
                 <th>Name</th>

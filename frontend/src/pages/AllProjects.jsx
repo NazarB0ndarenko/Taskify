@@ -6,6 +6,7 @@ import Pagination from "../ui/Pagination";
 import { useSearchParams } from "react-router-dom";
 import SortingFiltration from "../features/projects/SortingFiltration";
 import { TableContainer } from "../ui/TableContainer";
+import Panel from "../ui/Panel";
 
 function AllProjects() {
   const [searchParams] = useSearchParams();
@@ -20,14 +21,13 @@ function AllProjects() {
   const sortBy = getParamOrDefault("sortBy", "createdAt");
 
   const { logout } = useAuthContext();
-  const { projects, totalPages } =
-    usePublicProjects({
-      page,
-      size,
-      sortDirection,
-      sortBy,
-      logout,
-    });
+  const { projects, totalPages } = usePublicProjects({
+    page,
+    size,
+    sortDirection,
+    sortBy,
+    logout,
+  });
 
   return (
     <>
@@ -35,10 +35,12 @@ function AllProjects() {
         All Projects
       </Heading>
       <TableContainer>
-        <PublicProjects
-          pagination={<Pagination pagesTotal={totalPages} />}
-          data={projects}
-        />
+        <Panel>
+          <PublicProjects
+            pagination={<Pagination pagesTotal={totalPages} />}
+            data={projects}
+          />
+        </Panel>
         <SortingFiltration />
       </TableContainer>
     </>

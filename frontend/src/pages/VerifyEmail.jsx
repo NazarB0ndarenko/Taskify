@@ -20,6 +20,7 @@ import { peekReturnPath } from "../helpers/returnPath";
 
 const Hint = styled.p`
   font-size: 1.6rem;
+  overflow-wrap: anywhere;
   color: var(--color-grey-600);
   text-align: center;
   max-width: 45rem;

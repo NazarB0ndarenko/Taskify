@@ -6,14 +6,24 @@ import { DialogWindow } from "../../ui/Modal";
 import { Navigate, useParams } from "react-router-dom";
 import { useProjectContext } from "../../pages/Project";
 import { useAuthContext } from "../../context/AuthContext";
+import { media } from "../../styles/breakpoints";
 
 const StyledTasks = styled.div`
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.4rem;
   min-width: 0;
-  align-items: self-start;
+  align-items: start;
+
+  ${media.laptop} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  ${media.mobile} {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
 `;
 
 const COLUMNS = [

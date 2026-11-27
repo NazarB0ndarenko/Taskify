@@ -3,75 +3,69 @@ import styled from "styled-components";
 import { IoAddCircleOutline } from "react-icons/io5";
 import { MdRemoveCircleOutline } from "react-icons/md";
 
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { OptionParameter } from "../../ui/OptionParameter";
+import Select from "../../ui/Select";
 
+/* one column beside a table; a row of panels when it moves below the table */
 const StyledContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 3.2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1.6rem;
 `;
 
-const Title = styled.p``;
+const Title = styled.p`
+  font-weight: 500;
+`;
 
 const NumIncreaser = styled.div`
   display: flex;
   align-items: center;
   gap: 1rem;
-
-  svg {
-    font-size: 25px;
-    color: var(--color-brand-900);
-
-    &:hover {
-      cursor: pointer;
-    }
-  }
 `;
 
-const Disabled = styled.div`
+const IconButton = styled.button`
   display: flex;
   align-items: center;
-  svg {
-    font-size: 25px;
+  border: none;
+  background: none;
+  border-radius: 50%;
+  font-size: 2.5rem;
+  color: var(--color-brand-900);
+
+  &:disabled {
     color: var(--color-brand-200);
-    cursor: disabled;
   }
 `;
 
-const PageSize = styled.div``;
+const PageSize = styled.span`
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 600;
+`;
+
+// the project pages fall back to the same size when the URL has none
+const DEFAULT_PAGE_SIZE = 5;
+const MAX_PAGE_SIZE = 5;
 
 function SortingFiltration() {
-  const [size, setSize] = useState(5);
   const [searchParams, setSearchParams] = useSearchParams();
+  const size = Number(searchParams.get("size") ?? DEFAULT_PAGE_SIZE);
 
-  useEffect(() => {
-    searchParams.set("size", size);
+  function setSize(newSize) {
+    searchParams.set("size", newSize);
     setSearchParams(searchParams);
-  }, [size]);
-
-  const minus = (
-    <MdRemoveCircleOutline
-      onClick={() => {
-        if (size > 1) setSize(size - 1);
-      }}
-    />
-  );
-  const plus = (
-    <IoAddCircleOutline
-      onClick={() => {
-        if (size < 5) setSize(size + 1);
-      }}
-    />
-  );
+  }
 
   return (
     <StyledContainer>
       <OptionParameter>
         <Title>Sort by</Title>
-        <select
+        <Select
+          $compact
           name="sortBy"
+          aria-label="Sort by"
+          value={searchParams.get("sortBy") ?? "createdAt"}
           onChange={(e) => {
             searchParams.set("sortBy", e.target.value);
             setSearchParams(searchParams);
@@ -79,12 +73,15 @@ function SortingFiltration() {
         >
           <option value="createdAt">Creation date</option>
           <option value="title">Title</option>
-        </select>
+        </Select>
       </OptionParameter>
       <OptionParameter>
         <Title>Sort direction</Title>
-        <select
+        <Select
+          $compact
           name="sortDirection"
+          aria-label="Sort direction"
+          value={searchParams.get("sortDirection") ?? "desc"}
           onChange={(e) => {
             searchParams.set("sortDirection", e.target.value);
             setSearchParams(searchParams);
@@ -92,14 +89,28 @@ function SortingFiltration() {
         >
           <option value="desc">Descending</option>
           <option value="asc">Ascending</option>
-        </select>
+        </Select>
       </OptionParameter>
       <OptionParameter>
         <Title>Page size</Title>
         <NumIncreaser>
-          {size > 1 ? minus : <Disabled>{minus}</Disabled>}
-          <PageSize>{size}</PageSize>
-          {size < 5 ? plus : <Disabled>{plus}</Disabled>}
+          <IconButton
+            type="button"
+            aria-label="Decrease page size"
+            disabled={size <= 1}
+            onClick={() => setSize(size - 1)}
+          >
+            <MdRemoveCircleOutline />
+          </IconButton>
+          <PageSize aria-live="polite">{size}</PageSize>
+          <IconButton
+            type="button"
+            aria-label="Increase page size"
+            disabled={size >= MAX_PAGE_SIZE}
+            onClick={() => setSize(size + 1)}
+          >
+            <IoAddCircleOutline />
+          </IconButton>
         </NumIncreaser>
       </OptionParameter>
     </StyledContainer>

@@ -1,21 +1,13 @@
 import React from "react";
 import { formatDate } from "../../helpers/functions";
-import Button from "../../ui/Button";
+import ButtonLink from "../../ui/ButtonLink";
 
-import { StyledTable } from "../../ui/StyledTable";
+import { CellActions, StyledTable } from "../../ui/StyledTable";
+import TableScroll from "../../ui/TableScroll";
 import CreateProjectButton from "./CreateProjectButton";
-import { Link } from "react-router-dom";
-import styled from "styled-components";
 import { useAuthContext } from "../../context/AuthContext";
 import NoDataMessage from "../../ui/NoDataMessage";
 import PersonInfo from "../../ui/PersonInfo";
-
-const Th = styled.th`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  align-items: center;
-`;
 
 export const MyProjects = ({ data, pagination }) => {
   const { user } = useAuthContext();
@@ -30,49 +22,51 @@ export const MyProjects = ({ data, pagination }) => {
     );
   }
 
-  const columns = Object.keys(data[0]);
-
   return (
-    <StyledTable hasFooter={pagination !== null}>
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Description</th>
-          <th>Creation date</th>
-          <th>Owner</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((project, rowIndex) => {
-          return (
-            <tr key={rowIndex}>
-              <th>{project.title}</th>
-              <th>{project.description}</th>
-              <th>{formatDate(project.createdAt)}</th>
-              <th
-                className={
-                  user.id === project.owner.userId ? "red-highlight" : ""
-                }
-              >
-                <PersonInfo person={project.owner} />
-              </th>
-              <Th>
-                <Link to={`/projects/${project.id}`}>
-                  <Button size="small">Open</Button>
-                </Link>
-              </Th>
-            </tr>
-          );
-        })}
-      </tbody>
-      <tfoot>
-        <tr>
-          <td className="footer-pagination" colSpan={columns.length}>
-            {pagination}
-          </td>
-        </tr>
-      </tfoot>
-    </StyledTable>
+    <TableScroll>
+      <StyledTable $hasFooter={pagination !== null}>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Creation date</th>
+            <th>Owner</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((project, rowIndex) => {
+            return (
+              <tr key={rowIndex}>
+                <td>{project.title}</td>
+                <td>{project.description}</td>
+                <td>{formatDate(project.createdAt)}</td>
+                <td
+                  className={
+                    user.id === project.owner.userId ? "red-highlight" : ""
+                  }
+                >
+                  <PersonInfo person={project.owner} />
+                </td>
+                <td>
+                  <CellActions>
+                    <ButtonLink to={`/projects/${project.id}`} $size="small">
+                      Open
+                    </ButtonLink>
+                  </CellActions>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td className="footer-pagination" colSpan={5}>
+              {pagination}
+            </td>
+          </tr>
+        </tfoot>
+      </StyledTable>
+    </TableScroll>
   );
 };

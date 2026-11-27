@@ -25,7 +25,7 @@ const variations = {
     color: var(--color-brand-50);
     background-color: var(--color-brand-600);
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--color-brand-700);
     }
   `,
@@ -34,36 +34,46 @@ const variations = {
     background: var(--color-grey-0);
     border: 1px solid var(--color-grey-200);
 
-    &:hover {
-      background-color: var(--color-grey-50);
-      color: var(--color-grey-0);
+    &:hover:not(:disabled) {
+      background-color: var(--color-grey-100);
+      color: var(--color-grey-800);
     }
   `,
   danger: css`
     color: var(--color-red-100);
     background-color: var(--color-red-700);
 
-    &:hover {
-      background-color: var(--color-red-100) !important;
-      color: var(--color-grey-700);
+    &:hover:not(:disabled) {
+      background-color: var(--color-red-800);
     }
   `,
 };
 
-const Button = styled.button`
+/*
+ * Shared by <Button> and <ButtonLink>. Props: size / variation on Button, or the transient $size / $variation
+ * (used by ButtonLink so they are not passed on to the <a> element).
+ */
+export const buttonStyles = css`
   border: none;
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-sm);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.6rem;
+  /* overrides the global "button:has(svg)" rule, so icon buttons match the height of text buttons */
+  line-height: 1.5;
 
-  ${(props) => sizes[props.size]}
-  ${(props) => variations[props.variation]}
+  ${(props) => sizes[props.$size || props.size || "medium"]}
+  ${(props) => variations[props.$variation || props.variation || "primary"]}
 
-  &:hover {
-    background-color: var(--color-brand-700);
+  &:disabled {
+    opacity: 0.6;
   }
+`;
+
+const Button = styled.button`
+  ${buttonStyles}
 `;
 
 Button.defaultProps = {

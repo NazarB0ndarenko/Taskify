@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../styles/breakpoints";
 
 /** White content card in the style of the existing option panels. */
 const Panel = styled.section`
@@ -9,8 +10,9 @@ const Panel = styled.section`
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  min-width: 0;
 
-  @media (max-width: 768px) {
+  ${media.mobile} {
     padding: 2rem 1.6rem;
   }
 `;

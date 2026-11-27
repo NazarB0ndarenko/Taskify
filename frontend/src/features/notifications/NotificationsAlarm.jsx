@@ -7,11 +7,15 @@ import { Modal } from "../../ui/Modal";
 import { PulsateElement } from "../../ui/PulsateElement";
 import Notifications from "./Notifications";
 
-const IconWrapper = styled.div`
+const IconWrapper = styled.button`
   font-size: 3rem;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   color: var(--color-brand-700);
+  background: none;
+  border: none;
+  border-radius: 50%;
   cursor: pointer;
 `;
 
@@ -33,7 +37,10 @@ function NotificationsAlarm() {
   return (
     <Modal
       triggerElement={
-        <IconWrapper>
+        <IconWrapper
+          type="button"
+          aria-label={hasUnread ? "Notifications (unread)" : "Notifications"}
+        >
           {hasUnread ? (
             <PulsateElement>
               <MdNotificationsActive />
