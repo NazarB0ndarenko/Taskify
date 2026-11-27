@@ -8,6 +8,7 @@ import { useAuthContext } from "../../context/AuthContext";
 
 const BtnHolder = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
   margin-top: 1rem;
@@ -15,7 +16,9 @@ const BtnHolder = styled.div`
 
 const HeadingWrapper = styled.div`
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.6rem;
+  /* keep the title clear of the dialog's close button */
+  padding: 0 2.4rem;
 `;
 
 function ConfirmForm({ action, children, width = 30, heading }) {
@@ -36,7 +39,7 @@ function ConfirmForm({ action, children, width = 30, heading }) {
     <Form style={{ maxWidth: `${width}rem` }} onSubmit={onSubmit}>
       {heading && (
         <HeadingWrapper>
-          <Heading>{heading}</Heading>
+          <Heading as="h2">{heading}</Heading>
         </HeadingWrapper>
       )}
       {children}

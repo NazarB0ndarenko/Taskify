@@ -12,8 +12,9 @@ export const ForgotPasswordForm = () => {
   return (
     <Form>
       <FormLine>
-        <label>Email</label>
+        <label htmlFor="forgot-email">Email</label>
         <Input
+          id="forgot-email"
           name="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}

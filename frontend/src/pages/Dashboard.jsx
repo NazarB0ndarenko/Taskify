@@ -1,19 +1,11 @@
+import { Navigate } from "react-router-dom";
 import { useAuthContext } from "../context/AuthContext";
 import { homePathFor } from "../helpers/roles";
-import { Navigate } from "react-router-dom";
-import Heading from "../ui/Heading";
 
+/** "/dashboard" has no page of its own: every role is sent to its home page. */
 function Dashboard() {
   const { user } = useAuthContext();
-  if (true) return <Navigate to={homePathFor(user)} replace />;
-  return (
-    <>
-      <Heading spacing={2} as="h1">
-        Dashboard
-      </Heading>
-      {/* <InProgress /> */}
-    </>
-  );
+  return <Navigate to={homePathFor(user)} replace />;
 }
 
 export default Dashboard;

@@ -49,8 +49,9 @@ export const RegisterForm = () => {
   return (
     <Form onSubmit={register}>
       <FormLine>
-        <label>Email</label>
+        <label htmlFor="register-email">Email</label>
         <Input
+          id="register-email"
           name="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -59,8 +60,9 @@ export const RegisterForm = () => {
         />
       </FormLine>
       <FormLine>
-        <label>Password</label>
+        <label htmlFor="register-password">Password</label>
         <Input
+          id="register-password"
           name="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -69,8 +71,9 @@ export const RegisterForm = () => {
         />
       </FormLine>
       <FormLine>
-        <label>First name</label>
+        <label htmlFor="register-firstName">First name</label>
         <Input
+          id="register-firstName"
           name="firstName"
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
@@ -79,8 +82,9 @@ export const RegisterForm = () => {
         />
       </FormLine>
       <FormLine>
-        <label>Last name</label>
+        <label htmlFor="register-lastName">Last name</label>
         <Input
+          id="register-lastName"
           name="lastName"
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}

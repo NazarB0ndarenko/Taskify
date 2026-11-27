@@ -35,8 +35,9 @@ export const LoginForm = () => {
   return (
     <Form onSubmit={login}>
       <FormLine>
-        <label>Email</label>
+        <label htmlFor="login-email">Email</label>
         <Input
+          id="login-email"
           name="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -45,8 +46,9 @@ export const LoginForm = () => {
         />
       </FormLine>
       <FormLine>
-        <label>Password</label>
+        <label htmlFor="login-password">Password</label>
         <Input
+          id="login-password"
           name="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
