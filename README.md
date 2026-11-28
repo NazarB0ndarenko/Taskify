@@ -1,88 +1,124 @@
-# 🏗️ Project and Task Management App
+# Taskify
 
-## 📌 How to set up
+A project and task management web application. Users create projects, invite people or accept
+applications, organise work on a task board and discuss tasks in comments. Moderators review user
+reports and administrators manage moderators and accounts.
 
-1. **Clone the repository**:
-   ```bash
-   git clone <repository-url> # will add project url after publishing
-   cd backend
-   ```
+## Features
 
-2. **Configure the database**: Start required infrastructure (PostgreSQL + Redis). Install Docker Desktop or Docker Engine first, if needed.
-   ```bash
-   docker compose up -d
-   ```
+- **Accounts:** registration and sign-in with JWT, Google sign-in (OAuth2 authorization-code flow),
+  email verification with one-time codes.
+- **Projects:** public and private projects with a participant limit, sorting and paging, project
+  roles (owner, manager, member), invitations by email and applications to join.
+- **Tasks:** a board with To Do, In Progress, For Review and Done columns, priorities, deadlines,
+  labels, assignees and comments.
+- **Notifications:** in-app notifications for invitations, applications and task activity.
+- **Reports and moderation:** users report other users with optional evidence files (stored in S3),
+  moderators review reports and can ban accounts, administrators manage moderators and disable accounts.
 
-3. **Configure application properties**
+## Tech stack
 
-   Open: `src/main/resources/application.properties`
+| Part | Technologies |
+|---|---|
+| Backend | Java 17, Spring Boot 3.4, Spring Security (JWT, OAuth2 client), Spring Data JPA, Flyway, MapStruct, Thymeleaf mail templates |
+| Data | PostgreSQL 15, Redis 7 (verification codes), AWS S3 (report evidence) |
+| Frontend | React 18 (Create React App), React Router 6, React Query, styled-components, react-hot-toast |
 
-   Fill in the following required configuration values:
-   ```properties
-   # AWS credentials
-   cloud.aws.credentials.access-key=YOUR_AWS_ACCESS_KEY
-   cloud.aws.credentials.secret-key=YOUR_AWS_SECRET_KEY
+## Repository layout
 
-   # Mail configuration
-   spring.mail.host=YOUR_MAIL_HOST
-   spring.mail.username=YOUR_MAIL_USERNAME
-   spring.mail.password=YOUR_MAIL_PASSWORD
+```
+backend/            Spring Boot REST API (base package lt.viko.bondarenko)
+  src/main/resources/db/migration   Flyway migrations, including development seed data
+  src/main/resources/templates      email templates
+frontend/           React single-page application
+docker-compose.yml  local PostgreSQL and Redis
+```
 
-   # Google OAuth2
-   spring.security.oauth2.client.registration.google.client-id=YOUR_GOOGLE_CLIENT_ID
-   ```
+The backend is layered as controller -> service -> repository -> entity. DTOs live in `dto/<domain>`
+and are mapped with MapStruct mappers in the `mappper` package. Authorization is URL based and
+configured in `config/security/SecurityConfig.java`; project-level roles are checked in the services.
 
-4. **Build the project**
-   ```bash
-   mvn clean install
-   mvn spring-boot:run
-   ```
+## Getting started
 
-## 📌 Overview
+### Prerequisites
 
-Project and Task Management App is a **modern web application** designed to help teams efficiently manage projects and tasks. It provides **a rich feature set** for collaboration, security, and seamless project tracking.
+- JDK 17 and Maven 3.9+
+- Node.js 18+ and npm
+- Docker (for PostgreSQL and Redis)
 
-### 🖥️ **Tech Stack**
+### 1. Start the infrastructure
 
-- **Backend**: Spring Boot, Spring Security, Spring Data JPA
-- **Database**: Postgres + flyway(for migrations), Redis, S3
-- **Testing**: JUnit, Mockito
+```bash
+docker compose up -d
+```
 
-### 🔐 **Authentication & Security**
+### 2. Configure the backend
 
-- OAuth2 authentication via **Google**
-- Standard authentication with **JWT**
-- **Role-based access control (RBAC)** with **Spring Security**
-- **Email verification** for account activation
-- **Password reset functionality**
+Database, Redis and JWT settings are in `backend/src/main/resources/application.properties`.
+External services are configured through environment variables:
 
-### 🚀 **Core Features**
+| Variable | Purpose |
+|---|---|
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP account for verification and invitation emails |
+| `AWS_ACCESS_KEY`, `AWS_SECRET_KEY` | S3 bucket for report evidence |
+| `FRONTEND_URL` | allowed CORS origin and redirect target after Google sign-in (default `http://localhost:3000`) |
 
-#### 📌 **Project Management**
+### 3. Run the backend
 
-✅ Create, update, and track projects  
-✅ Advanced filtering & sorting for projects  
-✅ **Project Owner Panel** for full project control  
-✅ **Project Hierarchy and Access Level control** (Owner, Member)
+```bash
+cd backend
+mvn spring-boot:run
+```
 
-#### 📝 **Task Management**
+The API runs on `http://localhost:8080`. Flyway creates the schema and loads the seed data on the
+first start. Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`.
 
-✅ Assign tasks, update progress, set deadlines  
-✅ Commenting & discussion on tasks  
-✅ Task notifications
+### 4. Run the frontend
 
-#### 👥 **Project-Member Interactions**
+`frontend/.env` holds `REACT_APP_API_URL` (API base URL including `/api/v1`) and
+`REACT_APP_BACKEND_DOMAIN` (used for the Google sign-in redirect).
 
-✅ **Invitations & Applications**: Invite users or allow them to apply  
-✅ **Member Management**: Approve/reject applications, remove members  
-✅ **Team collaboration**: Assign responsibilities within projects
+```bash
+cd frontend
+npm install
+npm start
+```
 
-#### 📢 **Notifications & Communication**
+The app opens on `http://localhost:3000`, the only origin the backend accepts by default.
 
-✅ **Built-in Notification System**: In-app notifications for updates  
-✅ **Email Notifications**: Stay informed via email alerts  
-✅ **Activity Logs**: Keep track of project changes
+## Tests
 
+```bash
+cd backend
+mvn test                                   # all tests
+mvn test '-Dtest=!BackendApplicationTests' # without the full context test (needs PostgreSQL and Redis)
 
+cd frontend
+CI=true npm test -- --watchAll=false
+npm run build
+```
 
+Backend tests are JUnit 5 and Mockito unit tests for the services, `@DataJpaTest` query tests on H2,
+web-layer security tests and Flyway migration tests. Frontend tests run on Jest through react-scripts.
 
+## Development seed data
+
+The migration `V18__init_data.sql` fills a fresh database with test data: 22 users, 13 projects with
+tasks in every status, comments, invitations, applications, notifications and reports. It is meant for
+local development only.
+
+All seeded accounts use the password `Password123!`, except the five original ones (`john.doe`,
+`jane.smith`, `bob.johnson`, `alice.williams` and `admin`, all `@example.com`), which keep the
+passwords they were created with.
+
+| Account | Use it to check |
+|---|---|
+| `john.doe@example.com` | the main test user: owns two projects (one of them full), manages one, has pending invitations and applications |
+| `newbie@example.com` | empty states: belongs to no project |
+| `unverified@example.com` | the email verification page |
+| `banned.user@example.com` | a disabled account that cannot sign in |
+| `moderator2@example.com` | the moderation dashboard |
+
+`alice.williams@example.com` (moderator) and `admin@example.com` (administrator) are seeded as well.
+The seed changes only apply to a new database: Flyway does not rerun a migration that was already applied.
