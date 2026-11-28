@@ -101,3 +101,24 @@ npm run build
 
 Backend tests are JUnit 5 and Mockito unit tests for the services, `@DataJpaTest` query tests on H2,
 web-layer security tests and Flyway migration tests. Frontend tests run on Jest through react-scripts.
+
+## Development seed data
+
+The migration `V18__init_data.sql` fills a fresh database with test data: 22 users, 13 projects with
+tasks in every status, comments, invitations, applications, notifications and reports. It is meant for
+local development only.
+
+All seeded accounts use the password `Password123!`, except the five original ones (`john.doe`,
+`jane.smith`, `bob.johnson`, `alice.williams` and `admin`, all `@example.com`), which keep the
+passwords they were created with.
+
+| Account | Use it to check |
+|---|---|
+| `john.doe@example.com` | the main test user: owns two projects (one of them full), manages one, has pending invitations and applications |
+| `newbie@example.com` | empty states: belongs to no project |
+| `unverified@example.com` | the email verification page |
+| `banned.user@example.com` | a disabled account that cannot sign in |
+| `moderator2@example.com` | the moderation dashboard |
+
+`alice.williams@example.com` (moderator) and `admin@example.com` (administrator) are seeded as well.
+The seed changes only apply to a new database: Flyway does not rerun a migration that was already applied.
