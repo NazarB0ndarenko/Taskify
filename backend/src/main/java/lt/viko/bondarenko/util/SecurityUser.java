@@ -40,9 +40,13 @@ public class SecurityUser implements UserDetails {
         return userRoleDto.getEmail();
     }
 
+    /**
+     * Banned and disabled accounts carry the {@link Role#DISABLED} role, so password sign-in rejects them with a
+     * {@link org.springframework.security.authentication.DisabledException}.
+     */
     @Override
-    public boolean isAccountNonExpired() {
-        return !userRoleDto.getRole().equals(Role.DISABLED);
+    public boolean isEnabled() {
+        return userRoleDto.getRole() != Role.DISABLED;
     }
 
     public Long getId() {
