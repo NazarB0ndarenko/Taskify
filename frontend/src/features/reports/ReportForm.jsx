@@ -14,7 +14,7 @@ import { Textarea } from "../../ui/Textarea";
 
 // limits enforced by the backend (CreateReportDto, EvidenceServiceWithS3, multipart config)
 const MAX_FILES = 3;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const MAX_DESCRIPTION = 1000;
 const ACCEPTED_FILES = ".jpg,.jpeg,.png,.pdf";
 
@@ -39,7 +39,7 @@ const Actions = styled.div`
 export function validateFiles(files) {
   if (files.length > MAX_FILES) return `You can attach up to ${MAX_FILES} files.`;
   const tooBig = files.find((file) => file.size > MAX_FILE_SIZE);
-  if (tooBig) return `${tooBig.name} is larger than 5 MB.`;
+  if (tooBig) return `${tooBig.name} is larger than 2 MB.`;
   return null;
 }
 
@@ -132,7 +132,7 @@ function ReportForm() {
         </small>
       </Field>
       <Field>
-        Evidence <small>(optional, up to 3 files: JPG, PNG or PDF, 5 MB each)</small>
+        Evidence <small>(optional, up to 3 files: JPG, PNG or PDF, 2 MB each)</small>
         <input
           ref={fileInput}
           type="file"

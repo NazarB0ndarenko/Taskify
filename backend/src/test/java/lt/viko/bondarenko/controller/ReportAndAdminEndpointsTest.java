@@ -8,9 +8,11 @@ import lt.viko.bondarenko.dto.report.response.ShortReportInfoDto;
 import lt.viko.bondarenko.dto.user.response.IdNameDto;
 import lt.viko.bondarenko.dto.user.response.UserRoleDto;
 import lt.viko.bondarenko.dto.user.response.UserShortDto;
+import lt.viko.bondarenko.entity.Evidence;
 import lt.viko.bondarenko.enums.Role;
 import lt.viko.bondarenko.enums.report.ReportStatus;
 import lt.viko.bondarenko.enums.report.ReportType;
+import lt.viko.bondarenko.exception.EvidenceRejectedException;
 import lt.viko.bondarenko.service.EvidenceService;
 import lt.viko.bondarenko.service.JwtService;
 import lt.viko.bondarenko.service.OAuth2Sevice;
@@ -33,7 +35,9 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -85,7 +89,7 @@ class ReportAndAdminEndpointsTest {
                 .andExpect(status().isOk());
 
         verify(reportService).createReport(1L, 2L, ReportType.SPAM, "Posts ads in every task comment", List.of());
-        verify(evidenceService, never()).saveEvidence(any());
+        verify(evidenceService).saveEvidences(List.of());
     }
 
     @Test
@@ -99,7 +103,42 @@ class ReportAndAdminEndpointsTest {
                         .with(verified(Role.USER)))
                 .andExpect(status().isOk());
 
-        verify(evidenceService).saveEvidence(any());
+        verify(evidenceService).saveEvidences(argThat(files -> files.size() == 1));
+    }
+
+    @Test
+    void reportThatCannotBeSaved_removesTheUploadedEvidence() throws Exception {
+        when(userService.getUserIdByEmail(any())).thenReturn(1L, 2L);
+        List<Evidence> uploaded = List.of(new Evidence());
+        when(evidenceService.saveEvidences(any())).thenReturn(uploaded);
+        doThrow(new RuntimeException("db down"))
+                .when(reportService).createReport(anyLong(), anyLong(), any(), any(), any());
+
+        mockMvc.perform(multipart("/api/v1/report")
+                        .file(new MockMultipartFile("evidences", "proof.png", "image/png", new byte[] { 1 }))
+                        .param("accused", "bob@x.lt")
+                        .param("reportType", "OFFENSIVE")
+                        .with(verified(Role.USER)))
+                .andExpect(status().isInternalServerError());
+
+        verify(evidenceService).deleteEvidences(uploaded);
+    }
+
+    @Test
+    void rejectedEvidence_returnsBadRequestWithTheReason() throws Exception {
+        when(userService.getUserIdByEmail(any())).thenReturn(1L, 2L);
+        when(evidenceService.saveEvidences(any()))
+                .thenThrow(new EvidenceRejectedException("Evidence storage is full."));
+
+        mockMvc.perform(multipart("/api/v1/report")
+                        .file(new MockMultipartFile("evidences", "proof.png", "image/png", new byte[] { 1 }))
+                        .param("accused", "bob@x.lt")
+                        .param("reportType", "OFFENSIVE")
+                        .with(verified(Role.USER)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Evidence storage is full."));
+
+        verify(reportService, never()).createReport(anyLong(), anyLong(), any(), any(), any());
     }
 
     @Test

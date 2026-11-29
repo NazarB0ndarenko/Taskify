@@ -36,8 +36,9 @@ public class ReportController {
 
     @Operation(
             summary = "Submit a Report",
-            description = "Allows users to submit reports with up to 3 attached files (which will be stored on S3), each file up to 5MB in size. " +
-                    "allowed file types: .jpeg, .jpg, .png, .pdf" +
+            description = "Allows users to submit reports with up to 3 attached files (which will be stored on S3), each file up to 2MB in size. " +
+                    "Allowed file types: .jpeg, .jpg, .png, .pdf (the content is checked too). " +
+                    "Uploads are refused when the evidence storage quota is full or uploads are disabled. " +
                     "Note: Swagger may not support multiple file attachments."
     )
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -49,13 +50,15 @@ public class ReportController {
         log.info("Saving to s3");
         // reports without attachments are allowed: no files means no evidences, not an error
         List<MultipartFile> files = createReportDto.getEvidences() == null ? List.of() : createReportDto.getEvidences();
-        List<Evidence> evidences = files.stream()
-                .filter(file -> !file.isEmpty())
-                .map(evidenceService::saveEvidence)
-                .toList();
+        List<Evidence> evidences = evidenceService.saveEvidences(files.stream().filter(file -> !file.isEmpty()).toList());
         log.info("Saved succsesfuly");
-        reportService.createReport(reporterId, accusedId, createReportDto.getReportType(),
-                createReportDto.getDescription(), evidences);
+        try {
+            reportService.createReport(reporterId, accusedId, createReportDto.getReportType(),
+                    createReportDto.getDescription(), evidences);
+        } catch (RuntimeException e) {
+            evidenceService.deleteEvidences(evidences);
+            throw e;
+        }
 
         return ResponseEntity.ok("Report was created successfully");
     }

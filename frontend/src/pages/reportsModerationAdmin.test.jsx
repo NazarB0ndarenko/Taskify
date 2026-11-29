@@ -160,7 +160,7 @@ describe("Reports page (USER)", () => {
     const file = (name, size) => ({ name, size });
     expect(validateFiles([file("a.png", 10)])).toBeNull();
     expect(validateFiles([1, 2, 3, 4].map((i) => file(`${i}.png`, 1)))).toBe("You can attach up to 3 files.");
-    expect(validateFiles([file("big.pdf", 6 * 1024 * 1024)])).toBe("big.pdf is larger than 5 MB.");
+    expect(validateFiles([file("big.pdf", 2 * 1024 * 1024 + 1)])).toBe("big.pdf is larger than 2 MB.");
   });
 });
 

@@ -8,6 +8,7 @@ import lt.viko.bondarenko.dto.task.response.TaskDiscussionMessageDto;
 import lt.viko.bondarenko.dto.task.response.TaskWithAssigneesDto;
 import lt.viko.bondarenko.dto.user.request.CreateUserInfoDto;
 import lt.viko.bondarenko.dto.user.response.UserRoleDto;
+import lt.viko.bondarenko.entity.Evidence;
 import lt.viko.bondarenko.entity.MemberTaskAssignment;
 import lt.viko.bondarenko.entity.Project;
 import lt.viko.bondarenko.entity.ProjectMember;
@@ -145,7 +146,7 @@ class MapperTest {
     void report_withoutEvidences_hasEmptyUrlListAndFullNames() {
         Report report = Report.builder().id(2L).reporter(owner).accused(owner).build();
 
-        ReportInfoDto dto = reportMapper.toReportInfoDto(report);
+        ReportInfoDto dto = reportMapper.toReportInfoDto(report, Evidence::getUrl);
 
         assertThat(dto.getEvidencesUrls()).isEmpty();
         assertThat(dto.getAccused().getName()).isEqualTo("Ann Lee");
