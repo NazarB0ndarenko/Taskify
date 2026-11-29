@@ -3,7 +3,11 @@ package lt.viko.bondarenko.service;
 import lt.viko.bondarenko.entity.Evidence;
 import org.springframework.web.multipart.MultipartFile;
 
-public interface EvidenceService {
+import java.util.List;
 
-    Evidence saveEvidence(MultipartFile file);
+public interface EvidenceService extends EvidenceUrlResolver {
+
+    List<Evidence> saveEvidences(List<MultipartFile> files);
+
+    void deleteEvidences(List<Evidence> evidences);
 }

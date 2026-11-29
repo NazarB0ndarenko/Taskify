@@ -13,6 +13,7 @@ import lt.viko.bondarenko.enums.report.ReportType;
 import lt.viko.bondarenko.exception.ReportNotFoundException;
 import lt.viko.bondarenko.mappper.ReportMapper;
 import lt.viko.bondarenko.repository.ReportRepository;
+import lt.viko.bondarenko.service.EvidenceService;
 import lt.viko.bondarenko.service.ReportService;
 import lt.viko.bondarenko.util.ReportSearchHelper;
 import lt.viko.bondarenko.util.ReportSpecification;
@@ -32,6 +33,7 @@ public class ReportServiceImpl implements ReportService {
 
     private final ReportRepository reportRepository;
     private final ReportMapper reportMapper;
+    private final EvidenceService evidenceService;
 
     @Override
     public void createReport(long reporterId, long accusedId, ReportType reportType, String description,
@@ -87,7 +89,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public ReportInfoDto getReportDetail(long reportId) {
-        return reportMapper.toReportInfoDto(findReport(reportId));
+        return reportMapper.toReportInfoDto(findReport(reportId), evidenceService);
     }
 
     @Override

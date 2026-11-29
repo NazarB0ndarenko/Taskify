@@ -6,6 +6,7 @@ import lt.viko.bondarenko.exception.AlreadyExistsException;
 import lt.viko.bondarenko.exception.AuthenticationRuntimeException;
 import lt.viko.bondarenko.exception.EmailAlreadyInUseException;
 import lt.viko.bondarenko.exception.EntityNotFoundException;
+import lt.viko.bondarenko.exception.EvidenceRejectedException;
 import lt.viko.bondarenko.exception.FileUploadException;
 import lt.viko.bondarenko.exception.ForbiddenException;
 import lt.viko.bondarenko.exception.IllegalFileNameException;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -78,6 +80,11 @@ public class ControllerExceptionAdvice {
         return error("File type is not supported", HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorMessage> maxUploadSizeHandler() {
+        return error("Each file can be at most 2 MB", HttpStatus.PAYLOAD_TOO_LARGE);
+    }
+
     @ExceptionHandler(IllegalFileNameException.class)
     public ResponseEntity<ErrorMessage> illegalFileNameHandler() {
         return error("Invalid file name or missing extension", HttpStatus.BAD_REQUEST);
@@ -115,7 +122,7 @@ public class ControllerExceptionAdvice {
     // ---- Domain errors ({"message": ...}) ----
 
     @ExceptionHandler({ InvalidInputException.class, InvalidInteractionException.class,
-            MaxParticipantsReachedException.class })
+            MaxParticipantsReachedException.class, EvidenceRejectedException.class })
     public ResponseEntity<BasicErrorDto> handleBadRequest(RuntimeException e) {
         return message(e.getMessage(), HttpStatus.BAD_REQUEST);
     }

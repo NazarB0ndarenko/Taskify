@@ -62,7 +62,12 @@ External services are configured through environment variables:
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP account for verification and invitation emails |
 | `AWS_ACCESS_KEY`, `AWS_SECRET_KEY` | S3 bucket for report evidence |
+| `AWS_REGION` | region of the evidence bucket (default `us-east-1`) |
+| `EVIDENCE_UPLOADS_ENABLED` | set to `false` to stop all S3 uploads (reports without files keep working) |
 | `FRONTEND_URL` | allowed CORS origin and redirect target after Google sign-in (default `http://localhost:3000`) |
+
+S3 cost limits (2 MB per file, 100 MB in total, private bucket) and the AWS settings that go with them
+are described in [infra/aws/S3_COST_CONTROLS.md](infra/aws/S3_COST_CONTROLS.md).
 
 ### 3. Run the backend
 
