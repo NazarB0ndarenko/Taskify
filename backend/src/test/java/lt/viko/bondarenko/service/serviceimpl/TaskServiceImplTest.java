@@ -53,6 +53,8 @@ class TaskServiceImplTest {
     private TaskDiscussionMessageRepository taskDiscussionMessageRepository;
     @Mock
     private lt.viko.bondarenko.service.NotificationService notificationService;
+    @Mock
+    private lt.viko.bondarenko.service.ProjectStatisticsService projectStatisticsService;
     @Spy
     private TaskMapper taskMapper = new TaskMapperImpl();
 
@@ -222,6 +224,26 @@ class TaskServiceImplTest {
         taskService.updateTaskStatus(TASK_ID, "done");
 
         assertThat(task.getCompletedAt()).isNotNull().isAfterOrEqualTo(before);
+    }
+
+    @Test
+    void updateTaskStatus_evictsTheProjectsCachedStatistics() {
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.OWNER);
+
+        taskService.updateTaskStatus(TASK_ID, "done");
+
+        verify(projectStatisticsService).evictStatistics(PROJECT_ID);
+    }
+
+    @Test
+    void updateTaskStatus_whenForbidden_keepsTheCachedStatistics() {
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.USER);
+
+        assertThatThrownBy(() -> taskService.updateTaskStatus(TASK_ID, "done"))
+                .isInstanceOf(ForbiddenException.class);
+        verify(projectStatisticsService, never()).evictStatistics(any());
     }
 
     @Test
