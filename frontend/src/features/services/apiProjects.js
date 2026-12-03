@@ -167,3 +167,9 @@ export async function kickMember(projectMemberId, queryClient) {
   toast.success("Member removed");
   queryClient.invalidateQueries({ queryKey: ["project", "members"] });
 }
+
+/** Task progress statistics of a project (any member). */
+export async function getProjectStatistics(projectId) {
+  const response = await apiClient.get(`/projects/${projectId}/statistics`);
+  return response.data;
+}

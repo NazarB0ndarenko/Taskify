@@ -27,6 +27,7 @@ import Applications from "./pages/Applications";
 import Project from "./pages/Project";
 import Tasks from "./features/tasks/Tasks";
 import Members from "./features/projects/Members";
+import ProjectStatistics from "./features/projects/ProjectStatistics";
 import OwnerPanel from "./features/projects/OwnerPanel";
 import ProjectInvitations from "./features/projects/ProjectInvitations";
 import ProjectApplications from "./features/projects/ProjectApplications";
@@ -64,6 +65,7 @@ function App() {
                     <Route index element={<Navigate replace to="tasks" />} />
                     <Route path="tasks" element={<Tasks />} />
                     <Route path="members" element={<Members />} />
+                    <Route path="statistics" element={<ProjectStatistics />} />
                     <Route path="owner-panel" element={<OwnerPanel />}>
                       <Route
                         index

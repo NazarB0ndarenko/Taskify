@@ -87,6 +87,11 @@ function Project() {
               Tasks
             </ButtonLink>
           )}
+          {permissions.canViewTasks && (
+            <ButtonLink to="statistics" $showActive>
+              Statistics
+            </ButtonLink>
+          )}
           <ButtonLink to="members" $showActive>
             Project members
           </ButtonLink>
