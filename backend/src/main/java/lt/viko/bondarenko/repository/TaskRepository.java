@@ -15,4 +15,9 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     @EntityGraph(attributePaths = { "memberAssignments", "memberAssignments.member", "memberAssignments.member.user" })
     List<Task> findByProjectIdAndStatus(Long projectId, TaskStatus status);
+
+    /** Project statistics count tasks per member and per label, so both are loaded with the tasks. */
+    @EntityGraph(attributePaths = { "memberAssignments", "memberAssignments.member", "memberAssignments.member.user",
+            "labels" })
+    List<Task> findWithAssigneesAndLabelsByProjectId(Long projectId);
 }

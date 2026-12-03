@@ -163,6 +163,6 @@ class MapperTest {
                 .writeValueAsString(taskMapper.toTaskDto(task));
 
         assertThat(json).isEqualTo("{\"id\":3,\"title\":\"t\",\"description\":null,\"status\":null,"
-                + "\"priority\":null,\"deadline\":null,\"projectId\":10}");
+                + "\"priority\":null,\"deadline\":null,\"projectId\":10,\"completedAt\":null}");
     }
 }

@@ -191,7 +191,7 @@ class TaskServiceImplTest {
 
     private static lt.viko.bondarenko.dto.task.response.TaskDto edit(String title) {
         return new lt.viko.bondarenko.dto.task.response.TaskDto(99L, title, "New description", TaskStatus.TODO,
-                lt.viko.bondarenko.enums.TaskPriority.HIGH, java.time.LocalDateTime.of(2026, 3, 1, 12, 0), 777L);
+                lt.viko.bondarenko.enums.TaskPriority.HIGH, java.time.LocalDateTime.of(2026, 3, 1, 12, 0), 777L, null);
     }
 
     @Test

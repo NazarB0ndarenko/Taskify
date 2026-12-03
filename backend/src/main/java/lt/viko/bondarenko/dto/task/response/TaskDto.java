@@ -21,4 +21,6 @@ public class TaskDto {
     private TaskPriority priority;
     private LocalDateTime deadline;
     private Long projectId;
+    /** Read-only: set by the server when the task moves to DONE; ignored in requests. */
+    private LocalDateTime completedAt;
 }

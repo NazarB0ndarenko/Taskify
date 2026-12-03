@@ -26,7 +26,9 @@ import lt.viko.bondarenko.dto.project.response.ProjectConfigDto;
 import lt.viko.bondarenko.dto.project.response.ProjectInteractionDto;
 import lt.viko.bondarenko.dto.project.response.PublicProjectDto;
 import lt.viko.bondarenko.dto.project.response.ProjectDto;
+import lt.viko.bondarenko.dto.project.response.ProjectStatisticsDto;
 import lt.viko.bondarenko.service.ProjectService;
+import lt.viko.bondarenko.service.ProjectStatisticsService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +39,12 @@ import lombok.RequiredArgsConstructor;
 public class ProjectController {
 
     private final ProjectService projectService;
+    private final ProjectStatisticsService projectStatisticsService;
+
+    @GetMapping("/{projectId}/statistics")
+    public ResponseEntity<ProjectStatisticsDto> getProjectStatistics(@PathVariable Long projectId) {
+        return ResponseEntity.ok(projectStatisticsService.getStatistics(projectId));
+    }
 
     @GetMapping("/public")
     public ResponseEntity<Page<PublicProjectDto>> getPublicProjects(
