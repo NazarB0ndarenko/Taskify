@@ -49,6 +49,9 @@ public class Task {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /** When the task last moved to DONE; null while it is not done (or if it was done before this was tracked). */
+    private LocalDateTime completedAt;
+
     @ManyToOne
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;

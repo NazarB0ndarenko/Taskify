@@ -191,7 +191,7 @@ class TaskServiceImplTest {
 
     private static lt.viko.bondarenko.dto.task.response.TaskDto edit(String title) {
         return new lt.viko.bondarenko.dto.task.response.TaskDto(99L, title, "New description", TaskStatus.TODO,
-                lt.viko.bondarenko.enums.TaskPriority.HIGH, java.time.LocalDateTime.of(2026, 3, 1, 12, 0), 777L);
+                lt.viko.bondarenko.enums.TaskPriority.HIGH, java.time.LocalDateTime.of(2026, 3, 1, 12, 0), 777L, null);
     }
 
     @Test
@@ -209,6 +209,55 @@ class TaskServiceImplTest {
         assertThat(task.getProject()).isSameAs(project);
         assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
         verify(taskRepository).save(task);
+    }
+
+    // ---- completion tracking ----
+
+    @Test
+    void updateTaskStatus_toDone_stampsCompletedAt() {
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.OWNER);
+
+        java.time.LocalDateTime before = java.time.LocalDateTime.now();
+        taskService.updateTaskStatus(TASK_ID, "done");
+
+        assertThat(task.getCompletedAt()).isNotNull().isAfterOrEqualTo(before);
+    }
+
+    @Test
+    void updateTaskStatus_reopening_clearsCompletedAt() {
+        task.setStatus(TaskStatus.DONE);
+        task.setCompletedAt(java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.MANAGER);
+
+        taskService.updateTaskStatus(TASK_ID, "in_progress");
+
+        assertThat(task.getCompletedAt()).isNull();
+    }
+
+    @Test
+    void updateTask_onADoneTask_keepsTheOriginalCompletionDate() {
+        java.time.LocalDateTime completed = java.time.LocalDateTime.of(2026, 1, 1, 0, 0);
+        task.setStatus(TaskStatus.DONE);
+        task.setCompletedAt(completed);
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.OWNER);
+
+        var stillDone = edit("Renamed");
+        stillDone.setStatus(TaskStatus.DONE);
+        taskService.updateTask(TASK_ID, stillDone);
+
+        assertThat(task.getCompletedAt()).isEqualTo(completed);
+    }
+
+    @Test
+    void recordCompletion_leavesUnknownDatesOfAlreadyDoneTasksUnknown() {
+        task.setStatus(TaskStatus.DONE);
+
+        TaskServiceImpl.recordCompletion(task, TaskStatus.DONE);
+
+        assertThat(task.getCompletedAt()).isNull();
     }
 
     @Test

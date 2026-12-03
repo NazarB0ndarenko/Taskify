@@ -56,6 +56,7 @@ public interface TaskMapper {
     /** Copies the user-editable task fields; id, project and relations are managed by the service. */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "completedAt", ignore = true)
     @Mapping(target = "project", ignore = true)
     @Mapping(target = "memberAssignments", ignore = true)
     @Mapping(target = "labels", ignore = true)

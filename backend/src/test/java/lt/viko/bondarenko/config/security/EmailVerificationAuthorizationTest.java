@@ -15,6 +15,7 @@ import lt.viko.bondarenko.service.JwtService;
 import lt.viko.bondarenko.service.MailSendingService;
 import lt.viko.bondarenko.service.OAuth2Sevice;
 import lt.viko.bondarenko.service.ProjectService;
+import lt.viko.bondarenko.service.ProjectStatisticsService;
 import lt.viko.bondarenko.service.ReportService;
 import lt.viko.bondarenko.service.UserService;
 import lt.viko.bondarenko.util.JwtAuthenticationFilter;
@@ -71,6 +72,8 @@ class EmailVerificationAuthorizationTest {
     private OAuth2Sevice oAuth2Service;
     @MockBean
     private ProjectService projectService;
+    @MockBean
+    private ProjectStatisticsService projectStatisticsService;
     @MockBean
     private CodeVerificationService codeVerificationService;
     @MockBean
