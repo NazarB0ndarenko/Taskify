@@ -211,6 +211,55 @@ class TaskServiceImplTest {
         verify(taskRepository).save(task);
     }
 
+    // ---- completion tracking ----
+
+    @Test
+    void updateTaskStatus_toDone_stampsCompletedAt() {
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.OWNER);
+
+        java.time.LocalDateTime before = java.time.LocalDateTime.now();
+        taskService.updateTaskStatus(TASK_ID, "done");
+
+        assertThat(task.getCompletedAt()).isNotNull().isAfterOrEqualTo(before);
+    }
+
+    @Test
+    void updateTaskStatus_reopening_clearsCompletedAt() {
+        task.setStatus(TaskStatus.DONE);
+        task.setCompletedAt(java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.MANAGER);
+
+        taskService.updateTaskStatus(TASK_ID, "in_progress");
+
+        assertThat(task.getCompletedAt()).isNull();
+    }
+
+    @Test
+    void updateTask_onADoneTask_keepsTheOriginalCompletionDate() {
+        java.time.LocalDateTime completed = java.time.LocalDateTime.of(2026, 1, 1, 0, 0);
+        task.setStatus(TaskStatus.DONE);
+        task.setCompletedAt(completed);
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        loggedInAs(ProjectMember.Role.OWNER);
+
+        var stillDone = edit("Renamed");
+        stillDone.setStatus(TaskStatus.DONE);
+        taskService.updateTask(TASK_ID, stillDone);
+
+        assertThat(task.getCompletedAt()).isEqualTo(completed);
+    }
+
+    @Test
+    void recordCompletion_leavesUnknownDatesOfAlreadyDoneTasksUnknown() {
+        task.setStatus(TaskStatus.DONE);
+
+        TaskServiceImpl.recordCompletion(task, TaskStatus.DONE);
+
+        assertThat(task.getCompletedAt()).isNull();
+    }
+
     @Test
     void updateTask_rejectsBlankOrTooLongTitles() {
         when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));

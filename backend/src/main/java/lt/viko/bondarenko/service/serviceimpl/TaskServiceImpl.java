@@ -63,6 +63,7 @@ public class TaskServiceImpl implements TaskService {
         Task task = new Task();
         taskMapper.updateTaskFromDto(taskDto, task);
         task.setProject(project);
+        recordCompletion(task, null);
 
         return taskMapper.toTaskDto(taskRepository.save(task));
     }
@@ -73,7 +74,9 @@ public class TaskServiceImpl implements TaskService {
         requireOwnerOrManager(projectIdOf(task), MODIFY_DENIED_MESSAGE);
         validateTitle(taskDto.getTitle());
 
+        TaskStatus previousStatus = task.getStatus();
         taskMapper.updateTaskFromDto(taskDto, task);
+        recordCompletion(task, previousStatus);
         taskRepository.save(task);
         return taskMapper.toTaskDto(task);
     }
@@ -83,7 +86,9 @@ public class TaskServiceImpl implements TaskService {
         Task task = findTask(taskId);
         requireOwnerOrManager(projectIdOf(task), MODIFY_DENIED_MESSAGE);
 
+        TaskStatus previousStatus = task.getStatus();
         task.setStatus(parseStatus(status));
+        recordCompletion(task, previousStatus);
         taskRepository.save(task);
         return taskMapper.toTaskDto(task);
     }
@@ -310,6 +315,17 @@ public class TaskServiceImpl implements TaskService {
             throw new InvalidInputException("Title cannot be empty");
         if (title.length() > 255)
             throw new InvalidInputException("Title cannot exceed 255 characters");
+    }
+
+    /**
+     * Keeps {@code completedAt} in line with the status: stamped when the task moves to DONE, cleared when it is
+     * reopened, and left alone while it stays DONE (so editing a done task does not move its completion date).
+     */
+    static void recordCompletion(Task task, TaskStatus previousStatus) {
+        if (task.getStatus() != TaskStatus.DONE)
+            task.setCompletedAt(null);
+        else if (previousStatus != TaskStatus.DONE)
+            task.setCompletedAt(LocalDateTime.now());
     }
 
     static TaskStatus parseStatus(String status) {
