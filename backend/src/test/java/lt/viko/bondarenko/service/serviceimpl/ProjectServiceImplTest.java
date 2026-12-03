@@ -71,6 +71,8 @@ class ProjectServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private MailSendingService mailSendingService;
+    @Mock
+    private lt.viko.bondarenko.service.ProjectStatisticsService projectStatisticsService;
     @Spy
     private ProjectMapper projectMapper = new ProjectMapperImpl(new UserMapperImpl());
 
@@ -356,6 +358,7 @@ class ProjectServiceImplTest {
         assertThat(message).isEqualTo("The member is now a manager.");
         verify(projectMemberRepo).save(member);
         verify(notificationService).createNotification(eq(invitee), eq("Your project role has changed"), anyString());
+        verify(projectStatisticsService).evictStatistics(PROJECT_ID);
     }
 
     @Test

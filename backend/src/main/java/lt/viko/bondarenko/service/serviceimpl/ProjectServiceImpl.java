@@ -24,6 +24,7 @@ import lt.viko.bondarenko.dto.project.response.ProjectMemberInfoDto;
 import lt.viko.bondarenko.exception.MailServiceException;
 import lt.viko.bondarenko.service.MailSendingService;
 import lt.viko.bondarenko.service.NotificationService;
+import lt.viko.bondarenko.service.ProjectStatisticsService;
 import lt.viko.bondarenko.service.ProjectService;
 import lt.viko.bondarenko.service.UserService;
 
@@ -77,6 +78,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final UserService userService;
     private final ProjectMapper projectMapper;
     private final MailSendingService mailSendingService;
+    private final ProjectStatisticsService projectStatisticsService;
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
@@ -185,6 +187,7 @@ public class ProjectServiceImpl implements ProjectService {
         Project project = findProjectAsOwner(projectId);
         List<User> members = projectMemberRepo.findUsersByProjectId(projectId);
         projectRepo.deleteById(projectId);
+        projectStatisticsService.evictStatistics(projectId);
 
         String message = project.getTitle() + " #" + project.getId() + " has been deleted by its owner.";
         members.forEach(member -> notify(member, "Project has been deleted", message));
@@ -280,6 +283,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         respondTo(application, ProjectInteraction.Status.ACCEPTED);
         addRegularMember(newMember, project);
+        projectStatisticsService.evictStatistics(project.getId());
 
         notify(newMember, "Application accepted",
                 "Your application to join project " + project.getTitle() + "#" + project.getId()
@@ -317,6 +321,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         respondTo(invitation, ProjectInteraction.Status.ACCEPTED);
         addRegularMember(user, project);
+        projectStatisticsService.evictStatistics(project.getId());
 
         notify(getProjectOwner(project.getId()).getUser(), "Invitation accepted",
                 "User with email of " + user.getEmail() + " has accepted your invitation to join project "
@@ -376,6 +381,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         Project project = findProjectAsOwner(member.getProject().getId());
         projectMemberRepo.deleteById(projectMemberId);
+        projectStatisticsService.evictStatistics(project.getId());
 
         notify(member.getUser(), "You have been removed from the project.",
                 "The project owner has excluded you from the project " + project.getTitle() + "#" + project.getId());
@@ -402,6 +408,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         member.setProjectRole(role);
         projectMemberRepo.save(member);
+        projectStatisticsService.evictStatistics(projectId);
 
         String newRole = role == ProjectMember.Role.MANAGER ? "manager" : "regular member";
         notify(member.getUser(), "Your project role has changed",
@@ -421,6 +428,7 @@ public class ProjectServiceImpl implements ProjectService {
             throw new ForbiddenException("Owner cannot leave the project. Consider deleting it.");
 
         projectMemberRepo.delete(member);
+        projectStatisticsService.evictStatistics(projectId);
 
         Project project = member.getProject();
         notify(getProjectOwner(projectId).getUser(), "User has left the project.",

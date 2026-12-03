@@ -24,6 +24,7 @@ import lt.viko.bondarenko.repository.TaskDiscussionMessageRepository;
 import lt.viko.bondarenko.repository.TaskLabelRepository;
 import lt.viko.bondarenko.repository.TaskRepository;
 import lt.viko.bondarenko.service.NotificationService;
+import lt.viko.bondarenko.service.ProjectStatisticsService;
 import lt.viko.bondarenko.service.TaskService;
 import lt.viko.bondarenko.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,7 @@ public class TaskServiceImpl implements TaskService {
     private final ProjectMemberRepository projectMemberRepository;
     private final UserService userService;
     private final NotificationService notificationService;
+    private final ProjectStatisticsService projectStatisticsService;
     private final TaskMapper taskMapper;
 
     @Override
@@ -65,7 +67,9 @@ public class TaskServiceImpl implements TaskService {
         task.setProject(project);
         recordCompletion(task, null);
 
-        return taskMapper.toTaskDto(taskRepository.save(task));
+        TaskDto created = taskMapper.toTaskDto(taskRepository.save(task));
+        projectStatisticsService.evictStatistics(project.getId());
+        return created;
     }
 
     @Override
@@ -78,6 +82,7 @@ public class TaskServiceImpl implements TaskService {
         taskMapper.updateTaskFromDto(taskDto, task);
         recordCompletion(task, previousStatus);
         taskRepository.save(task);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
         return taskMapper.toTaskDto(task);
     }
 
@@ -90,6 +95,7 @@ public class TaskServiceImpl implements TaskService {
         task.setStatus(parseStatus(status));
         recordCompletion(task, previousStatus);
         taskRepository.save(task);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
         return taskMapper.toTaskDto(task);
     }
 
@@ -114,6 +120,7 @@ public class TaskServiceImpl implements TaskService {
         Task task = findTask(taskId);
         requireOwnerOrManager(projectIdOf(task), MODIFY_DENIED_MESSAGE);
         taskRepository.deleteById(taskId);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
         return true;
     }
 
@@ -136,6 +143,8 @@ public class TaskServiceImpl implements TaskService {
             label.setTitle(taskLabelDto.getTitle());
             label.setColor(taskLabelDto.getColor());
             taskLabelRepository.save(label);
+            label.getTasks().stream().map(this::projectIdOf).distinct()
+                    .forEach(projectStatisticsService::evictStatistics);
             return taskMapper.toTaskLabelDto(label);
         }).orElse(null);
     }
@@ -156,6 +165,7 @@ public class TaskServiceImpl implements TaskService {
 
         task.getLabels().add(label);
         taskRepository.save(task);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
         return taskMapper.toTaskWithLabelsDto(task);
     }
 
@@ -168,6 +178,7 @@ public class TaskServiceImpl implements TaskService {
         if (!task.getLabels().remove(label))
             throw new InvalidInputException("Label is not associated with this task.");
         taskRepository.save(task);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
 
         if (label.getTasks().isEmpty())
             taskLabelRepository.delete(label);
@@ -243,6 +254,7 @@ public class TaskServiceImpl implements TaskService {
         assignment.setMember(member);
         assignment.setAssignedOn(LocalDateTime.now());
         memberTaskAssignmentRepository.save(assignment);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
 
         notificationService.createNotification(member.getUser(), "New task",
                 "You have been assigned a new task #" + task.getId());
@@ -258,6 +270,7 @@ public class TaskServiceImpl implements TaskService {
         MemberTaskAssignment assignment = memberTaskAssignmentRepository.findByTaskAndMember(task, member)
                 .orElseThrow(() -> new EntityNotFoundException("Member is not assigned to this task."));
         memberTaskAssignmentRepository.delete(assignment);
+        projectStatisticsService.evictStatistics(projectIdOf(task));
     }
 
     @Override
